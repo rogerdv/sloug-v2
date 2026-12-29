@@ -1,0 +1,12 @@
+{
+    "materialType": "@gemroot:Atom_Feature_Common@/Assets/Materials/Types/StandardPBR.materialtype",
+    "materialTypeVersion": 5,
+    "propertyValues": {
+        "baseColor.color": [
+            0.0792858749628067,
+            0.27881285548210144,
+            0.07306019961833954,
+            1.0
+        ]
+    }
+}

@@ -1,0 +1,1749 @@
+{
+    "Type": "JsonSerialization",
+    "Version": 1,
+    "ClassName": "ScriptCanvasData",
+    "ClassData": {
+        "m_scriptCanvas": {
+            "Id": {
+                "id": 295120676096315
+            },
+            "Name": "Script Canvas Graph",
+            "Components": {
+                "Component_[15954510132196806983]": {
+                    "$type": "EditorGraph",
+                    "Id": 15954510132196806983,
+                    "m_graphData": {
+                        "m_nodes": [
+                            {
+                                "Id": {
+                                    "id": 295155035834683
+                                },
+                                "Name": "SC Node(SetVariable)",
+                                "Components": {
+                                    "Component_[10434960638847411407]": {
+                                        "$type": "SetVariableNode",
+                                        "Id": 10434960638847411407,
+                                        "Slots": [
+                                            {
+                                                "id": {
+                                                    "m_id": "{85118E92-6B20-4EEE-9466-F033D3280A5A}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "In",
+                                                "toolTip": "When signaled sends the variable referenced by this node to a Data Output slot",
+                                                "Descriptor": {
+                                                    "ConnectionType": 1,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{328A17DD-B1C9-4619-9407-0C1E4647733F}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "Out",
+                                                "toolTip": "Signaled after the referenced variable has been pushed to the Data Output slot",
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{53627BD5-7E97-4841-B5C8-71D6A84C0010}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "EntityId",
+                                                "Descriptor": {
+                                                    "ConnectionType": 1,
+                                                    "SlotType": 2
+                                                },
+                                                "DataType": 1
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{40FC1DC2-C32C-4191-A351-4319662D929D}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "EntityId",
+                                                "DisplayDataType": {
+                                                    "m_type": 1
+                                                },
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 2
+                                                },
+                                                "DataType": 1
+                                            }
+                                        ],
+                                        "Datums": [
+                                            {
+                                                "isOverloadedStorage": false,
+                                                "scriptCanvasType": {
+                                                    "m_type": 1
+                                                },
+                                                "isNullPointer": false,
+                                                "$type": "EntityId",
+                                                "value": {
+                                                    "id": 2901262558
+                                                },
+                                                "label": "EntityId"
+                                            }
+                                        ],
+                                        "Id": 10434960638847411407,
+                                        "m_variableId": {
+                                            "m_id": "{3C2A3B2A-0421-446A-9452-CA535AAAA3FC}"
+                                        },
+                                        "m_variableDataInSlotId": {
+                                            "m_id": "{53627BD5-7E97-4841-B5C8-71D6A84C0010}"
+                                        },
+                                        "m_variableDataOutSlotId": {
+                                            "m_id": "{40FC1DC2-C32C-4191-A351-4319662D929D}"
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 301429983054139
+                                },
+                                "Name": "SendScriptEvent",
+                                "Components": {
+                                    "Component_[10471827511657993582]": {
+                                        "$type": "SendScriptEvent",
+                                        "Id": 10471827511657993582,
+                                        "Slots": [
+                                            {
+                                                "id": {
+                                                    "m_id": "{8C45ABE6-F571-4B83-A895-4005E7C5C4F0}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "In",
+                                                "toolTip": "Fires the specified ScriptEvent when signaled",
+                                                "Descriptor": {
+                                                    "ConnectionType": 1,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{D12A1E31-B9DF-42CD-B8DE-D3AD5AA716F5}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "Out",
+                                                "toolTip": "Trigged after the ScriptEvent has been signaled and returns",
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 1
+                                                }
+                                            }
+                                        ],
+                                        "Id": 10471827511657993582,
+                                        "m_version": 2,
+                                        "m_scriptEventAssetId": {
+                                            "guid": "{F9DD1A2F-4786-5B07-9360-86992372258A}"
+                                        },
+                                        "m_asset": {
+                                            "assetId": {
+                                                "guid": "{F9DD1A2F-4786-5B07-9360-86992372258A}"
+                                            },
+                                            "loadBehavior": "QueueLoad",
+                                            "assetHint": "assets/scriptevents/mainmenuui.scriptevents"
+                                        },
+                                        "Id": 10471827511657993582,
+                                        "m_busId": 3381813214,
+                                        "m_eventId": 190570046
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295146445900091
+                                },
+                                "Name": "SC-Node(FindElementByName)",
+                                "Components": {
+                                    "Component_[12013501259548652452]": {
+                                        "$type": "{E42861BD-1956-45AE-8DD7-CCFC1E3E5ACF} Method",
+                                        "Id": 12013501259548652452,
+                                        "Slots": [
+                                            {
+                                                "id": {
+                                                    "m_id": "{B8A3DD3C-CDB8-442D-B463-B64AD6F59F8B}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "EntityId: 0",
+                                                "Descriptor": {
+                                                    "ConnectionType": 1,
+                                                    "SlotType": 2
+                                                },
+                                                "DataType": 1
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{53CFF227-417E-45C7-944D-95A438A1EB1E}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "String: 1",
+                                                "Descriptor": {
+                                                    "ConnectionType": 1,
+                                                    "SlotType": 2
+                                                },
+                                                "DataType": 1
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{7BC30CCC-5ACF-4AB9-8FDF-AD3B1E71CF63}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "In",
+                                                "Descriptor": {
+                                                    "ConnectionType": 1,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{B64BB86A-2FCD-4136-A500-AC1DC7349E39}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "Out",
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{F779605F-01EC-4DB6-A1F1-F4F148428111}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "EntityId",
+                                                "DisplayDataType": {
+                                                    "m_type": 1
+                                                },
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 2
+                                                },
+                                                "DataType": 1
+                                            }
+                                        ],
+                                        "Datums": [
+                                            {
+                                                "isOverloadedStorage": false,
+                                                "scriptCanvasType": {
+                                                    "m_type": 1
+                                                },
+                                                "isNullPointer": false,
+                                                "$type": "EntityId",
+                                                "value": {
+                                                    "id": 2901262558
+                                                },
+                                                "label": "Source"
+                                            },
+                                            {
+                                                "isOverloadedStorage": false,
+                                                "scriptCanvasType": {
+                                                    "m_type": 5
+                                                },
+                                                "isNullPointer": false,
+                                                "$type": "AZStd::string",
+                                                "value": "btBack",
+                                                "label": "Name"
+                                            }
+                                        ],
+                                        "methodType": 0,
+                                        "methodName": "FindElementByName",
+                                        "className": "UiCanvasBus",
+                                        "resultSlotIDs": [
+                                            {}
+                                        ],
+                                        "inputSlots": [
+                                            {
+                                                "m_id": "{B8A3DD3C-CDB8-442D-B463-B64AD6F59F8B}"
+                                            },
+                                            {
+                                                "m_id": "{53CFF227-417E-45C7-944D-95A438A1EB1E}"
+                                            }
+                                        ],
+                                        "prettyClassName": "UiCanvasBus"
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295142150932795
+                                },
+                                "Name": "SC-Node(Start)",
+                                "Components": {
+                                    "Component_[12962543366384277261]": {
+                                        "$type": "Start",
+                                        "Id": 12962543366384277261,
+                                        "Slots": [
+                                            {
+                                                "id": {
+                                                    "m_id": "{87DCB394-2D4A-4BDD-A9A8-5E3505A203F4}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "Out",
+                                                "toolTip": "Signaled when the entity that owns this graph is fully activated.",
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 1
+                                                }
+                                            }
+                                        ],
+                                        "Id": 12962543366384277261
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295137855965499
+                                },
+                                "Name": "ReceiveScriptEvent",
+                                "Components": {
+                                    "Component_[1706568006983277687]": {
+                                        "$type": "ReceiveScriptEvent",
+                                        "Id": 1706568006983277687,
+                                        "Slots": [
+                                            {
+                                                "id": {
+                                                    "m_id": "{CF45CDF5-AA93-4CE4-B1D5-F4DF8CADE760}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "Connect",
+                                                "toolTip": "Connect this event handler to the specified entity.",
+                                                "Descriptor": {
+                                                    "ConnectionType": 1,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{FBDC575E-2E8A-49C6-B60B-CDA26B11FDCD}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "Disconnect",
+                                                "toolTip": "Disconnect this event handler.",
+                                                "Descriptor": {
+                                                    "ConnectionType": 1,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{62E3853E-C8F4-4EFF-A82C-A704C8095375}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "OnConnected",
+                                                "toolTip": "Signaled when a connection has taken place.",
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{6E4CD6E9-AD85-4E0B-87B2-914F693103C4}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "OnDisconnected",
+                                                "toolTip": "Signaled when this event handler is disconnected.",
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{52CA5198-1EC1-47D7-BDAA-4B76073C4686}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "OnFailure",
+                                                "toolTip": "Signaled when it is not possible to connect this handler.",
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{614C9267-ABD9-4A0B-BFF4-0ED064E08AF7}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "ExecutionSlot:BackToMenu",
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 1
+                                                },
+                                                "IsLatent": true
+                                            }
+                                        ],
+                                        "Id": 1706568006983277687,
+                                        "m_version": 2,
+                                        "m_eventMap": [
+                                            {
+                                                "Key": 2405291414,
+                                                "Value": {
+                                                    "m_scriptEventAssetId": {
+                                                        "guid": "{5BB6A646-A55F-50AC-A330-F35BDEFCE61D}"
+                                                    },
+                                                    "m_eventName": "BackToMenu",
+                                                    "m_eventSlotId": {
+                                                        "m_id": "{614C9267-ABD9-4A0B-BFF4-0ED064E08AF7}"
+                                                    }
+                                                }
+                                            }
+                                        ],
+                                        "m_eventSlotMapping": {
+                                            "{65D4CD8F-9029-48E8-9DB4-2305C355E063}": {
+                                                "m_id": "{614C9267-ABD9-4A0B-BFF4-0ED064E08AF7}"
+                                            }
+                                        },
+                                        "m_scriptEventAssetId": {
+                                            "guid": "{5BB6A646-A55F-50AC-A330-F35BDEFCE61D}"
+                                        },
+                                        "m_asset": {
+                                            "assetId": {
+                                                "guid": "{5BB6A646-A55F-50AC-A330-F35BDEFCE61D}"
+                                            },
+                                            "loadBehavior": "PreLoad",
+                                            "assetHint": "assets/scriptevents/gameui.scriptevents"
+                                        },
+                                        "Id": 1706568006983277687
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295133560998203
+                                },
+                                "Name": "SC-Node(UnloadCanvas)",
+                                "Components": {
+                                    "Component_[1719649252473034681]": {
+                                        "$type": "{E42861BD-1956-45AE-8DD7-CCFC1E3E5ACF} Method",
+                                        "Id": 1719649252473034681,
+                                        "Slots": [
+                                            {
+                                                "id": {
+                                                    "m_id": "{1C237EEC-14F3-4659-8823-D35BA05CE768}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "EntityId",
+                                                "Descriptor": {
+                                                    "ConnectionType": 1,
+                                                    "SlotType": 2
+                                                },
+                                                "DataType": 1
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{440411BD-D01D-478E-8BC2-CC2FA0048AA7}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "In",
+                                                "Descriptor": {
+                                                    "ConnectionType": 1,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{D3CAA3D1-536F-4FC1-A555-85202771FEE1}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "Out",
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 1
+                                                }
+                                            }
+                                        ],
+                                        "Datums": [
+                                            {
+                                                "isOverloadedStorage": false,
+                                                "scriptCanvasType": {
+                                                    "m_type": 1
+                                                },
+                                                "isNullPointer": false,
+                                                "$type": "EntityId",
+                                                "value": {
+                                                    "id": 2901262558
+                                                },
+                                                "label": "EntityId"
+                                            }
+                                        ],
+                                        "methodType": 0,
+                                        "methodName": "UnloadCanvas",
+                                        "className": "UiCanvasAssetRefBus",
+                                        "resultSlotIDs": [
+                                            {}
+                                        ],
+                                        "inputSlots": [
+                                            {
+                                                "m_id": "{1C237EEC-14F3-4659-8823-D35BA05CE768}"
+                                            }
+                                        ],
+                                        "prettyClassName": "UiCanvasAssetRefBus"
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295129266030907
+                                },
+                                "Name": "SendScriptEvent",
+                                "Components": {
+                                    "Component_[4304385540886754518]": {
+                                        "$type": "SendScriptEvent",
+                                        "Id": 4304385540886754518,
+                                        "Slots": [
+                                            {
+                                                "id": {
+                                                    "m_id": "{A2939CDE-1818-426F-B4A7-C0D9FFBB6DBF}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "In",
+                                                "toolTip": "Fires the specified ScriptEvent when signaled",
+                                                "Descriptor": {
+                                                    "ConnectionType": 1,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{E9CB8FF5-2044-4D75-BF49-D3CB1CED6BE8}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "Out",
+                                                "toolTip": "Trigged after the ScriptEvent has been signaled and returns",
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 1
+                                                }
+                                            }
+                                        ],
+                                        "Id": 4304385540886754518,
+                                        "m_version": 2,
+                                        "m_scriptEventAssetId": {
+                                            "guid": "{5B552C76-F1DC-5540-B1B1-3D4743ECA479}"
+                                        },
+                                        "m_asset": {
+                                            "assetId": {
+                                                "guid": "{5B552C76-F1DC-5540-B1B1-3D4743ECA479}"
+                                            },
+                                            "loadBehavior": "PreLoad",
+                                            "assetHint": "assets/scriptevents/mapevents.scriptevents"
+                                        },
+                                        "Id": 4304385540886754518,
+                                        "m_busId": 3857416156,
+                                        "m_eventId": 2283282432
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295124971063611
+                                },
+                                "Name": "EBusEventHandler",
+                                "Components": {
+                                    "Component_[4518492536693136049]": {
+                                        "$type": "EBusEventHandler",
+                                        "Id": 4518492536693136049,
+                                        "Slots": [
+                                            {
+                                                "id": {
+                                                    "m_id": "{CA4DD6E8-1D22-4AB7-A5E4-3D6F6FD91106}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "Connect",
+                                                "toolTip": "Connect this event handler to the specified entity.",
+                                                "Descriptor": {
+                                                    "ConnectionType": 1,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{C581FCE9-2CE5-42B5-8679-8EE26BED22E2}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "Disconnect",
+                                                "toolTip": "Disconnect this event handler.",
+                                                "Descriptor": {
+                                                    "ConnectionType": 1,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{77972F9D-1135-4F42-A367-D98F508B104F}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "OnConnected",
+                                                "toolTip": "Signaled when a connection has taken place.",
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{7C38FD31-4330-470E-88E3-53815C99A324}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "OnDisconnected",
+                                                "toolTip": "Signaled when this event handler is disconnected.",
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{7470C533-CDFD-47ED-BF74-0FCAE325E14C}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "OnFailure",
+                                                "toolTip": "Signaled when it is not possible to connect this handler.",
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{8081BE29-676E-4964-B64B-32194A376ED9}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "Source",
+                                                "toolTip": "ID used to connect on a specific Event address (Type: EntityId)",
+                                                "Descriptor": {
+                                                    "ConnectionType": 1,
+                                                    "SlotType": 2
+                                                },
+                                                "DataType": 1
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{32E92C1F-40A4-47E6-ABC9-F6625702F19C}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "ExecutionSlot:OnButtonClick",
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 1
+                                                },
+                                                "IsLatent": true
+                                            }
+                                        ],
+                                        "Datums": [
+                                            {
+                                                "isOverloadedStorage": false,
+                                                "scriptCanvasType": {
+                                                    "m_type": 1
+                                                },
+                                                "isNullPointer": false,
+                                                "$type": "EntityId",
+                                                "value": {
+                                                    "id": 2901262558
+                                                },
+                                                "label": "Source"
+                                            }
+                                        ],
+                                        "Id": 4518492536693136049,
+                                        "m_eventMap": [
+                                            {
+                                                "Key": 1238236530,
+                                                "Value": {
+                                                    "m_eventName": "OnButtonClick",
+                                                    "m_eventId": 1238236530,
+                                                    "m_eventSlotId": {
+                                                        "m_id": "{32E92C1F-40A4-47E6-ABC9-F6625702F19C}"
+                                                    }
+                                                }
+                                            }
+                                        ],
+                                        "m_ebusName": "UiButtonNotificationBus",
+                                        "m_busId": 4006685959,
+                                        "m_autoConnectToGraphOwner": false
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295159330801979
+                                },
+                                "Name": "SC Node(GetVariable)",
+                                "Components": {
+                                    "Component_[693188329692910931]": {
+                                        "$type": "GetVariableNode",
+                                        "Id": 693188329692910931,
+                                        "Slots": [
+                                            {
+                                                "id": {
+                                                    "m_id": "{5F638590-C701-4C1A-84D0-675AC87B23AF}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "In",
+                                                "toolTip": "When signaled sends the property referenced by this node to a Data Output slot",
+                                                "Descriptor": {
+                                                    "ConnectionType": 1,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{D06D704E-3963-4068-8BDE-89255A10AB7F}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "Out",
+                                                "toolTip": "Signaled after the referenced property has been pushed to the Data Output slot",
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{31897293-8689-4039-ABBC-0858A3048801}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "EntityId",
+                                                "DisplayDataType": {
+                                                    "m_type": 1
+                                                },
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 2
+                                                },
+                                                "DataType": 1
+                                            }
+                                        ],
+                                        "Id": 693188329692910931,
+                                        "m_variableId": {
+                                            "m_id": "{3C2A3B2A-0421-446A-9452-CA535AAAA3FC}"
+                                        },
+                                        "m_variableDataOutSlotId": {
+                                            "m_id": "{31897293-8689-4039-ABBC-0858A3048801}"
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295150740867387
+                                },
+                                "Name": "SC-Node(LoadCanvas)",
+                                "Components": {
+                                    "Component_[8565186889133055310]": {
+                                        "$type": "{E42861BD-1956-45AE-8DD7-CCFC1E3E5ACF} Method",
+                                        "Id": 8565186889133055310,
+                                        "Slots": [
+                                            {
+                                                "id": {
+                                                    "m_id": "{5E4F6F19-931C-4D69-9EB8-F3B42421ED5F}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "EntityId",
+                                                "Descriptor": {
+                                                    "ConnectionType": 1,
+                                                    "SlotType": 2
+                                                },
+                                                "DataType": 1
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{0FF96F28-0D86-4AB8-B55A-27AD1C36205F}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "In",
+                                                "Descriptor": {
+                                                    "ConnectionType": 1,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{7CAFFD04-8A88-4580-85FD-260996354669}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "Out",
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 1
+                                                }
+                                            },
+                                            {
+                                                "id": {
+                                                    "m_id": "{AF50CB43-A026-401C-8F48-BB47AE915EE7}"
+                                                },
+                                                "contracts": [
+                                                    {
+                                                        "$type": "SlotTypeContract"
+                                                    }
+                                                ],
+                                                "slotName": "EntityId",
+                                                "DisplayDataType": {
+                                                    "m_type": 1
+                                                },
+                                                "Descriptor": {
+                                                    "ConnectionType": 2,
+                                                    "SlotType": 2
+                                                },
+                                                "DataType": 1
+                                            }
+                                        ],
+                                        "Datums": [
+                                            {
+                                                "isOverloadedStorage": false,
+                                                "scriptCanvasType": {
+                                                    "m_type": 1
+                                                },
+                                                "isNullPointer": false,
+                                                "$type": "EntityId",
+                                                "value": {
+                                                    "id": 2901262558
+                                                },
+                                                "label": "EntityId"
+                                            }
+                                        ],
+                                        "methodType": 0,
+                                        "methodName": "LoadCanvas",
+                                        "className": "UiCanvasAssetRefBus",
+                                        "resultSlotIDs": [
+                                            {}
+                                        ],
+                                        "inputSlots": [
+                                            {
+                                                "m_id": "{5E4F6F19-931C-4D69-9EB8-F3B42421ED5F}"
+                                            }
+                                        ],
+                                        "prettyClassName": "UiCanvasAssetRefBus"
+                                    }
+                                }
+                            }
+                        ],
+                        "m_connections": [
+                            {
+                                "Id": {
+                                    "id": 295163625769275
+                                },
+                                "Name": "srcEndpoint=(On Graph Start: Out), destEndpoint=(LoadCanvas: In)",
+                                "Components": {
+                                    "Component_[15305363174774282829]": {
+                                        "$type": "{64CA5016-E803-4AC4-9A36-BDA2C890C6EB} Connection",
+                                        "Id": 15305363174774282829,
+                                        "sourceEndpoint": {
+                                            "nodeId": {
+                                                "id": 295142150932795
+                                            },
+                                            "slotId": {
+                                                "m_id": "{87DCB394-2D4A-4BDD-A9A8-5E3505A203F4}"
+                                            }
+                                        },
+                                        "targetEndpoint": {
+                                            "nodeId": {
+                                                "id": 295150740867387
+                                            },
+                                            "slotId": {
+                                                "m_id": "{0FF96F28-0D86-4AB8-B55A-27AD1C36205F}"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295167920736571
+                                },
+                                "Name": "srcEndpoint=(LoadCanvas: Out), destEndpoint=(Set Variable: In)",
+                                "Components": {
+                                    "Component_[3810410346348105148]": {
+                                        "$type": "{64CA5016-E803-4AC4-9A36-BDA2C890C6EB} Connection",
+                                        "Id": 3810410346348105148,
+                                        "sourceEndpoint": {
+                                            "nodeId": {
+                                                "id": 295150740867387
+                                            },
+                                            "slotId": {
+                                                "m_id": "{7CAFFD04-8A88-4580-85FD-260996354669}"
+                                            }
+                                        },
+                                        "targetEndpoint": {
+                                            "nodeId": {
+                                                "id": 295155035834683
+                                            },
+                                            "slotId": {
+                                                "m_id": "{85118E92-6B20-4EEE-9466-F033D3280A5A}"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295172215703867
+                                },
+                                "Name": "srcEndpoint=(LoadCanvas: EntityId), destEndpoint=(Set Variable: EntityId)",
+                                "Components": {
+                                    "Component_[9260045069017781270]": {
+                                        "$type": "{64CA5016-E803-4AC4-9A36-BDA2C890C6EB} Connection",
+                                        "Id": 9260045069017781270,
+                                        "sourceEndpoint": {
+                                            "nodeId": {
+                                                "id": 295150740867387
+                                            },
+                                            "slotId": {
+                                                "m_id": "{AF50CB43-A026-401C-8F48-BB47AE915EE7}"
+                                            }
+                                        },
+                                        "targetEndpoint": {
+                                            "nodeId": {
+                                                "id": 295155035834683
+                                            },
+                                            "slotId": {
+                                                "m_id": "{53627BD5-7E97-4841-B5C8-71D6A84C0010}"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295176510671163
+                                },
+                                "Name": "srcEndpoint=(Set Variable: EntityId), destEndpoint=(FindElementByName: EntityId: 0)",
+                                "Components": {
+                                    "Component_[16909270352248429557]": {
+                                        "$type": "{64CA5016-E803-4AC4-9A36-BDA2C890C6EB} Connection",
+                                        "Id": 16909270352248429557,
+                                        "sourceEndpoint": {
+                                            "nodeId": {
+                                                "id": 295155035834683
+                                            },
+                                            "slotId": {
+                                                "m_id": "{40FC1DC2-C32C-4191-A351-4319662D929D}"
+                                            }
+                                        },
+                                        "targetEndpoint": {
+                                            "nodeId": {
+                                                "id": 295146445900091
+                                            },
+                                            "slotId": {
+                                                "m_id": "{B8A3DD3C-CDB8-442D-B463-B64AD6F59F8B}"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295180805638459
+                                },
+                                "Name": "srcEndpoint=(Set Variable: Out), destEndpoint=(FindElementByName: In)",
+                                "Components": {
+                                    "Component_[8248811395786132570]": {
+                                        "$type": "{64CA5016-E803-4AC4-9A36-BDA2C890C6EB} Connection",
+                                        "Id": 8248811395786132570,
+                                        "sourceEndpoint": {
+                                            "nodeId": {
+                                                "id": 295155035834683
+                                            },
+                                            "slotId": {
+                                                "m_id": "{328A17DD-B1C9-4619-9407-0C1E4647733F}"
+                                            }
+                                        },
+                                        "targetEndpoint": {
+                                            "nodeId": {
+                                                "id": 295146445900091
+                                            },
+                                            "slotId": {
+                                                "m_id": "{7BC30CCC-5ACF-4AB9-8FDF-AD3B1E71CF63}"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295185100605755
+                                },
+                                "Name": "srcEndpoint=(FindElementByName: EntityId), destEndpoint=(UiButtonNotificationBus Handler: Source)",
+                                "Components": {
+                                    "Component_[8800586690990187982]": {
+                                        "$type": "{64CA5016-E803-4AC4-9A36-BDA2C890C6EB} Connection",
+                                        "Id": 8800586690990187982,
+                                        "sourceEndpoint": {
+                                            "nodeId": {
+                                                "id": 295146445900091
+                                            },
+                                            "slotId": {
+                                                "m_id": "{F779605F-01EC-4DB6-A1F1-F4F148428111}"
+                                            }
+                                        },
+                                        "targetEndpoint": {
+                                            "nodeId": {
+                                                "id": 295124971063611
+                                            },
+                                            "slotId": {
+                                                "m_id": "{8081BE29-676E-4964-B64B-32194A376ED9}"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295189395573051
+                                },
+                                "Name": "srcEndpoint=(FindElementByName: Out), destEndpoint=(UiButtonNotificationBus Handler: Connect)",
+                                "Components": {
+                                    "Component_[13448326615797824975]": {
+                                        "$type": "{64CA5016-E803-4AC4-9A36-BDA2C890C6EB} Connection",
+                                        "Id": 13448326615797824975,
+                                        "sourceEndpoint": {
+                                            "nodeId": {
+                                                "id": 295146445900091
+                                            },
+                                            "slotId": {
+                                                "m_id": "{B64BB86A-2FCD-4136-A500-AC1DC7349E39}"
+                                            }
+                                        },
+                                        "targetEndpoint": {
+                                            "nodeId": {
+                                                "id": 295124971063611
+                                            },
+                                            "slotId": {
+                                                "m_id": "{CA4DD6E8-1D22-4AB7-A5E4-3D6F6FD91106}"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295193690540347
+                                },
+                                "Name": "srcEndpoint=(Get Variable: Out), destEndpoint=(UnloadCanvas: In)",
+                                "Components": {
+                                    "Component_[10120073287332011598]": {
+                                        "$type": "{64CA5016-E803-4AC4-9A36-BDA2C890C6EB} Connection",
+                                        "Id": 10120073287332011598,
+                                        "sourceEndpoint": {
+                                            "nodeId": {
+                                                "id": 295159330801979
+                                            },
+                                            "slotId": {
+                                                "m_id": "{D06D704E-3963-4068-8BDE-89255A10AB7F}"
+                                            }
+                                        },
+                                        "targetEndpoint": {
+                                            "nodeId": {
+                                                "id": 295133560998203
+                                            },
+                                            "slotId": {
+                                                "m_id": "{440411BD-D01D-478E-8BC2-CC2FA0048AA7}"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295197985507643
+                                },
+                                "Name": "srcEndpoint=(UiButtonNotificationBus Handler: ExecutionSlot:OnButtonClick), destEndpoint=(Get Variable: In)",
+                                "Components": {
+                                    "Component_[7474509417068479224]": {
+                                        "$type": "{64CA5016-E803-4AC4-9A36-BDA2C890C6EB} Connection",
+                                        "Id": 7474509417068479224,
+                                        "sourceEndpoint": {
+                                            "nodeId": {
+                                                "id": 295124971063611
+                                            },
+                                            "slotId": {
+                                                "m_id": "{32E92C1F-40A4-47E6-ABC9-F6625702F19C}"
+                                            }
+                                        },
+                                        "targetEndpoint": {
+                                            "nodeId": {
+                                                "id": 295159330801979
+                                            },
+                                            "slotId": {
+                                                "m_id": "{5F638590-C701-4C1A-84D0-675AC87B23AF}"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295202280474939
+                                },
+                                "Name": "srcEndpoint=(Get Variable: EntityId), destEndpoint=(UnloadCanvas: EntityId)",
+                                "Components": {
+                                    "Component_[9757138689151563666]": {
+                                        "$type": "{64CA5016-E803-4AC4-9A36-BDA2C890C6EB} Connection",
+                                        "Id": 9757138689151563666,
+                                        "sourceEndpoint": {
+                                            "nodeId": {
+                                                "id": 295159330801979
+                                            },
+                                            "slotId": {
+                                                "m_id": "{31897293-8689-4039-ABBC-0858A3048801}"
+                                            }
+                                        },
+                                        "targetEndpoint": {
+                                            "nodeId": {
+                                                "id": 295133560998203
+                                            },
+                                            "slotId": {
+                                                "m_id": "{1C237EEC-14F3-4659-8823-D35BA05CE768}"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 295206575442235
+                                },
+                                "Name": "srcEndpoint=(UnloadCanvas: Out), destEndpoint=(Send Script Event: In)",
+                                "Components": {
+                                    "Component_[4618765137378629575]": {
+                                        "$type": "{64CA5016-E803-4AC4-9A36-BDA2C890C6EB} Connection",
+                                        "Id": 4618765137378629575,
+                                        "sourceEndpoint": {
+                                            "nodeId": {
+                                                "id": 295133560998203
+                                            },
+                                            "slotId": {
+                                                "m_id": "{D3CAA3D1-536F-4FC1-A555-85202771FEE1}"
+                                            }
+                                        },
+                                        "targetEndpoint": {
+                                            "nodeId": {
+                                                "id": 295129266030907
+                                            },
+                                            "slotId": {
+                                                "m_id": "{A2939CDE-1818-426F-B4A7-C0D9FFBB6DBF}"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "Id": {
+                                    "id": 302035573442875
+                                },
+                                "Name": "srcEndpoint=(Send Script Event: Out), destEndpoint=(Send Script Event: In)",
+                                "Components": {
+                                    "Component_[8474259004285169524]": {
+                                        "$type": "{64CA5016-E803-4AC4-9A36-BDA2C890C6EB} Connection",
+                                        "Id": 8474259004285169524,
+                                        "sourceEndpoint": {
+                                            "nodeId": {
+                                                "id": 295129266030907
+                                            },
+                                            "slotId": {
+                                                "m_id": "{E9CB8FF5-2044-4D75-BF49-D3CB1CED6BE8}"
+                                            }
+                                        },
+                                        "targetEndpoint": {
+                                            "nodeId": {
+                                                "id": 301429983054139
+                                            },
+                                            "slotId": {
+                                                "m_id": "{8C45ABE6-F571-4B83-A895-4005E7C5C4F0}"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "m_scriptEventAssets": [
+                            [
+                                {
+                                    "id": 295137855965499
+                                },
+                                {}
+                            ],
+                            [
+                                {
+                                    "id": 295129266030907
+                                },
+                                {}
+                            ],
+                            [
+                                {
+                                    "id": 301429983054139
+                                },
+                                {}
+                            ]
+                        ]
+                    },
+                    "versionData": {
+                        "_grammarVersion": 1,
+                        "_runtimeVersion": 1,
+                        "_fileVersion": 1
+                    },
+                    "m_variableCounter": 2,
+                    "GraphCanvasData": [
+                        {
+                            "Key": {
+                                "id": 295120676096315
+                            },
+                            "Value": {
+                                "ComponentData": {
+                                    "{5F84B500-8C45-40D1-8EFC-A5306B241444}": {
+                                        "$type": "SceneComponentSaveData",
+                                        "ViewParams": {
+                                            "Scale": 0.7939062554687495,
+                                            "AnchorX": 2449.911376953125,
+                                            "AnchorY": -149.89175415039063
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "Key": {
+                                "id": 295124971063611
+                            },
+                            "Value": {
+                                "ComponentData": {
+                                    "{24CB38BB-1705-4EC5-8F63-B574571B4DCD}": {
+                                        "$type": "NodeSaveData"
+                                    },
+                                    "{7CC444B1-F9B3-41B5-841B-0C4F2179F111}": {
+                                        "$type": "GeometrySaveData",
+                                        "Position": [
+                                            1900.0,
+                                            120.0
+                                        ]
+                                    },
+                                    "{9E81C95F-89C0-4476-8E82-63CCC4E52E04}": {
+                                        "$type": "EBusHandlerNodeDescriptorSaveData",
+                                        "EventIds": [
+                                            1238236530
+                                        ]
+                                    },
+                                    "{B0B99C8A-03AF-4CF6-A926-F65C874C3D97}": {
+                                        "$type": "StylingComponentSaveData"
+                                    },
+                                    "{B1F49A35-8408-40DA-B79E-F1E3B64322CE}": {
+                                        "$type": "PersistentIdComponentSaveData",
+                                        "PersistentId": "{6F4332E9-5AAD-4040-A3FB-7393DE8C9469}"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "Key": {
+                                "id": 295129266030907
+                            },
+                            "Value": {
+                                "ComponentData": {
+                                    "{24CB38BB-1705-4EC5-8F63-B574571B4DCD}": {
+                                        "$type": "NodeSaveData"
+                                    },
+                                    "{328FF15C-C302-458F-A43D-E1794DE0904E}": {
+                                        "$type": "GeneralNodeTitleComponentSaveData",
+                                        "PaletteOverride": "MethodNodeTitlePalette"
+                                    },
+                                    "{7CC444B1-F9B3-41B5-841B-0C4F2179F111}": {
+                                        "$type": "GeometrySaveData",
+                                        "Position": [
+                                            2820.0,
+                                            280.0
+                                        ]
+                                    },
+                                    "{B0B99C8A-03AF-4CF6-A926-F65C874C3D97}": {
+                                        "$type": "StylingComponentSaveData",
+                                        "SubStyle": ".method"
+                                    },
+                                    "{B1F49A35-8408-40DA-B79E-F1E3B64322CE}": {
+                                        "$type": "PersistentIdComponentSaveData",
+                                        "PersistentId": "{240AEE8D-2B8C-4842-89D0-39553476FAF6}"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "Key": {
+                                "id": 295133560998203
+                            },
+                            "Value": {
+                                "ComponentData": {
+                                    "{24CB38BB-1705-4EC5-8F63-B574571B4DCD}": {
+                                        "$type": "NodeSaveData"
+                                    },
+                                    "{328FF15C-C302-458F-A43D-E1794DE0904E}": {
+                                        "$type": "GeneralNodeTitleComponentSaveData",
+                                        "PaletteOverride": "MethodNodeTitlePalette"
+                                    },
+                                    "{7CC444B1-F9B3-41B5-841B-0C4F2179F111}": {
+                                        "$type": "GeometrySaveData",
+                                        "Position": [
+                                            2460.0,
+                                            280.0
+                                        ]
+                                    },
+                                    "{B0B99C8A-03AF-4CF6-A926-F65C874C3D97}": {
+                                        "$type": "StylingComponentSaveData",
+                                        "SubStyle": ".method"
+                                    },
+                                    "{B1F49A35-8408-40DA-B79E-F1E3B64322CE}": {
+                                        "$type": "PersistentIdComponentSaveData",
+                                        "PersistentId": "{AFB15CDF-C799-4552-AE22-17D14865534B}"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "Key": {
+                                "id": 295137855965499
+                            },
+                            "Value": {
+                                "ComponentData": {
+                                    "{24CB38BB-1705-4EC5-8F63-B574571B4DCD}": {
+                                        "$type": "NodeSaveData"
+                                    },
+                                    "{7CC444B1-F9B3-41B5-841B-0C4F2179F111}": {
+                                        "$type": "GeometrySaveData",
+                                        "Position": [
+                                            880.0,
+                                            500.0
+                                        ]
+                                    },
+                                    "{B0B99C8A-03AF-4CF6-A926-F65C874C3D97}": {
+                                        "$type": "StylingComponentSaveData"
+                                    },
+                                    "{B1F49A35-8408-40DA-B79E-F1E3B64322CE}": {
+                                        "$type": "PersistentIdComponentSaveData",
+                                        "PersistentId": "{DB6CA6FD-4391-42E7-A994-890A0EEB8E48}"
+                                    },
+                                    "{D8BBE799-7E4D-495A-B69A-1E3940670891}": {
+                                        "$type": "ScriptEventReceiverHandlerNodeDescriptorSaveData",
+                                        "EventNames": [
+                                            [
+                                                2405291414,
+                                                "BackToMenu"
+                                            ]
+                                        ]
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "Key": {
+                                "id": 295142150932795
+                            },
+                            "Value": {
+                                "ComponentData": {
+                                    "{24CB38BB-1705-4EC5-8F63-B574571B4DCD}": {
+                                        "$type": "NodeSaveData"
+                                    },
+                                    "{328FF15C-C302-458F-A43D-E1794DE0904E}": {
+                                        "$type": "GeneralNodeTitleComponentSaveData",
+                                        "PaletteOverride": "TimeNodeTitlePalette"
+                                    },
+                                    "{7CC444B1-F9B3-41B5-841B-0C4F2179F111}": {
+                                        "$type": "GeometrySaveData",
+                                        "Position": [
+                                            100.0,
+                                            120.0
+                                        ]
+                                    },
+                                    "{B0B99C8A-03AF-4CF6-A926-F65C874C3D97}": {
+                                        "$type": "StylingComponentSaveData"
+                                    },
+                                    "{B1F49A35-8408-40DA-B79E-F1E3B64322CE}": {
+                                        "$type": "PersistentIdComponentSaveData",
+                                        "PersistentId": "{32EDC215-BC4D-4BCE-A5D5-C79679DED965}"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "Key": {
+                                "id": 295146445900091
+                            },
+                            "Value": {
+                                "ComponentData": {
+                                    "{24CB38BB-1705-4EC5-8F63-B574571B4DCD}": {
+                                        "$type": "NodeSaveData"
+                                    },
+                                    "{328FF15C-C302-458F-A43D-E1794DE0904E}": {
+                                        "$type": "GeneralNodeTitleComponentSaveData",
+                                        "PaletteOverride": "MethodNodeTitlePalette"
+                                    },
+                                    "{7CC444B1-F9B3-41B5-841B-0C4F2179F111}": {
+                                        "$type": "GeometrySaveData",
+                                        "Position": [
+                                            1380.0,
+                                            120.0
+                                        ]
+                                    },
+                                    "{B0B99C8A-03AF-4CF6-A926-F65C874C3D97}": {
+                                        "$type": "StylingComponentSaveData",
+                                        "SubStyle": ".method"
+                                    },
+                                    "{B1F49A35-8408-40DA-B79E-F1E3B64322CE}": {
+                                        "$type": "PersistentIdComponentSaveData",
+                                        "PersistentId": "{8FF9A775-FA4C-4AEC-A3F0-9C81BE10FBEC}"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "Key": {
+                                "id": 295150740867387
+                            },
+                            "Value": {
+                                "ComponentData": {
+                                    "{24CB38BB-1705-4EC5-8F63-B574571B4DCD}": {
+                                        "$type": "NodeSaveData"
+                                    },
+                                    "{328FF15C-C302-458F-A43D-E1794DE0904E}": {
+                                        "$type": "GeneralNodeTitleComponentSaveData",
+                                        "PaletteOverride": "MethodNodeTitlePalette"
+                                    },
+                                    "{7CC444B1-F9B3-41B5-841B-0C4F2179F111}": {
+                                        "$type": "GeometrySaveData",
+                                        "Position": [
+                                            320.0,
+                                            120.0
+                                        ]
+                                    },
+                                    "{B0B99C8A-03AF-4CF6-A926-F65C874C3D97}": {
+                                        "$type": "StylingComponentSaveData",
+                                        "SubStyle": ".method"
+                                    },
+                                    "{B1F49A35-8408-40DA-B79E-F1E3B64322CE}": {
+                                        "$type": "PersistentIdComponentSaveData",
+                                        "PersistentId": "{BC098075-8AFF-41A1-AC67-4941EC296CE9}"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "Key": {
+                                "id": 295155035834683
+                            },
+                            "Value": {
+                                "ComponentData": {
+                                    "{24CB38BB-1705-4EC5-8F63-B574571B4DCD}": {
+                                        "$type": "NodeSaveData"
+                                    },
+                                    "{328FF15C-C302-458F-A43D-E1794DE0904E}": {
+                                        "$type": "GeneralNodeTitleComponentSaveData",
+                                        "PaletteOverride": "SetVariableNodeTitlePalette"
+                                    },
+                                    "{7CC444B1-F9B3-41B5-841B-0C4F2179F111}": {
+                                        "$type": "GeometrySaveData",
+                                        "Position": [
+                                            840.0,
+                                            120.0
+                                        ]
+                                    },
+                                    "{B0B99C8A-03AF-4CF6-A926-F65C874C3D97}": {
+                                        "$type": "StylingComponentSaveData",
+                                        "SubStyle": ".setVariable"
+                                    },
+                                    "{B1F49A35-8408-40DA-B79E-F1E3B64322CE}": {
+                                        "$type": "PersistentIdComponentSaveData",
+                                        "PersistentId": "{7DD5DE85-3173-43D5-8EF1-D2EDA92EB93B}"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "Key": {
+                                "id": 295159330801979
+                            },
+                            "Value": {
+                                "ComponentData": {
+                                    "{24CB38BB-1705-4EC5-8F63-B574571B4DCD}": {
+                                        "$type": "NodeSaveData"
+                                    },
+                                    "{328FF15C-C302-458F-A43D-E1794DE0904E}": {
+                                        "$type": "GeneralNodeTitleComponentSaveData",
+                                        "PaletteOverride": "GetVariableNodeTitlePalette"
+                                    },
+                                    "{7CC444B1-F9B3-41B5-841B-0C4F2179F111}": {
+                                        "$type": "GeometrySaveData",
+                                        "Position": [
+                                            2220.0,
+                                            280.0
+                                        ]
+                                    },
+                                    "{B0B99C8A-03AF-4CF6-A926-F65C874C3D97}": {
+                                        "$type": "StylingComponentSaveData",
+                                        "SubStyle": ".getVariable"
+                                    },
+                                    "{B1F49A35-8408-40DA-B79E-F1E3B64322CE}": {
+                                        "$type": "PersistentIdComponentSaveData",
+                                        "PersistentId": "{E6E89798-5B70-46D4-8B65-E048572B4050}"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "Key": {
+                                "id": 301429983054139
+                            },
+                            "Value": {
+                                "ComponentData": {
+                                    "{24CB38BB-1705-4EC5-8F63-B574571B4DCD}": {
+                                        "$type": "NodeSaveData"
+                                    },
+                                    "{328FF15C-C302-458F-A43D-E1794DE0904E}": {
+                                        "$type": "GeneralNodeTitleComponentSaveData",
+                                        "PaletteOverride": "MethodNodeTitlePalette"
+                                    },
+                                    "{7CC444B1-F9B3-41B5-841B-0C4F2179F111}": {
+                                        "$type": "GeometrySaveData",
+                                        "Position": [
+                                            3160.0,
+                                            320.0
+                                        ]
+                                    },
+                                    "{B0B99C8A-03AF-4CF6-A926-F65C874C3D97}": {
+                                        "$type": "StylingComponentSaveData",
+                                        "SubStyle": ".method"
+                                    },
+                                    "{B1F49A35-8408-40DA-B79E-F1E3B64322CE}": {
+                                        "$type": "PersistentIdComponentSaveData",
+                                        "PersistentId": "{B8355336-52E7-49DE-AF32-E7B6A85FBF08}"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "StatisticsHelper": {
+                        "InstanceCounter": [
+                            {
+                                "Key": 1678857464074407331,
+                                "Value": 1
+                            },
+                            {
+                                "Key": 4199610336680704683,
+                                "Value": 1
+                            },
+                            {
+                                "Key": 4261039391513920952,
+                                "Value": 1
+                            },
+                            {
+                                "Key": 5842117386245060359,
+                                "Value": 1
+                            },
+                            {
+                                "Key": 9210691125387047021,
+                                "Value": 1
+                            },
+                            {
+                                "Key": 12248402910514467284,
+                                "Value": 1
+                            },
+                            {
+                                "Key": 12248403080176573976,
+                                "Value": 1
+                            },
+                            {
+                                "Key": 13774516304494013821,
+                                "Value": 1
+                            },
+                            {
+                                "Key": 13774516304994994748,
+                                "Value": 1
+                            },
+                            {
+                                "Key": 13774516344519222573,
+                                "Value": 1
+                            }
+                        ]
+                    }
+                },
+                "Component_[2093832608257310336]": {
+                    "$type": "EditorGraphVariableManagerComponent",
+                    "Id": 2093832608257310336,
+                    "m_variableData": {
+                        "m_nameVariableMap": [
+                            {
+                                "Key": {
+                                    "m_id": "{3C2A3B2A-0421-446A-9452-CA535AAAA3FC}"
+                                },
+                                "Value": {
+                                    "Datum": {
+                                        "isOverloadedStorage": false,
+                                        "scriptCanvasType": {
+                                            "m_type": 1
+                                        },
+                                        "isNullPointer": false,
+                                        "$type": "EntityId",
+                                        "value": {
+                                            "id": 2901262558
+                                        },
+                                        "label": "Canvas"
+                                    },
+                                    "VariableId": {
+                                        "m_id": "{3C2A3B2A-0421-446A-9452-CA535AAAA3FC}"
+                                    },
+                                    "VariableName": "Canvas"
+                                }
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}

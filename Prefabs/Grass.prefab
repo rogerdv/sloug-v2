@@ -1,0 +1,388 @@
+{
+    "ContainerEntity": {
+        "Id": "ContainerEntity",
+        "Name": "Grass",
+        "Components": {
+            "EditorDisabledCompositionComponent": {
+                "$type": "EditorDisabledCompositionComponent",
+                "Id": 13687828012806609040
+            },
+            "EditorEntityIconComponent": {
+                "$type": "EditorEntityIconComponent",
+                "Id": 887599174543386945
+            },
+            "EditorEntitySortComponent": {
+                "$type": "EditorEntitySortComponent",
+                "Id": 6529590111568839682,
+                "Child Entity Order": [
+                    "Entity_[821020486400]"
+                ]
+            },
+            "EditorInspectorComponent": {
+                "$type": "EditorInspectorComponent",
+                "Id": 2481111255064947402
+            },
+            "EditorLockComponent": {
+                "$type": "EditorLockComponent",
+                "Id": 3039701618476772074
+            },
+            "EditorOnlyEntityComponent": {
+                "$type": "EditorOnlyEntityComponent",
+                "Id": 18326120655956950853
+            },
+            "EditorPendingCompositionComponent": {
+                "$type": "EditorPendingCompositionComponent",
+                "Id": 9909417762379036714
+            },
+            "EditorPrefabComponent": {
+                "$type": "EditorPrefabComponent",
+                "Id": 2376585139855837206
+            },
+            "EditorVisibilityComponent": {
+                "$type": "EditorVisibilityComponent",
+                "Id": 7353923370689649028
+            },
+            "TransformComponent": {
+                "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                "Id": 10930750168119002487,
+                "Parent Entity": ""
+            }
+        }
+    },
+    "Entities": {
+        "Entity_[821020486400]": {
+            "Id": "Entity_[821020486400]",
+            "Name": "Grass",
+            "Components": {
+                "EditorDisabledCompositionComponent": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 3399052214230804385
+                },
+                "EditorEntityIconComponent": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 6557475716627610550
+                },
+                "EditorEntitySortComponent": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 12768968773089371757,
+                    "Child Entity Order": [
+                        "Entity_[833905388288]",
+                        "Entity_[829610420992]",
+                        "Entity_[825315453696]"
+                    ]
+                },
+                "EditorInspectorComponent": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 17458541081053328043
+                },
+                "EditorLockComponent": {
+                    "$type": "EditorLockComponent",
+                    "Id": 11921096108196501313
+                },
+                "EditorOnlyEntityComponent": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 9921300174375228935
+                },
+                "EditorPendingCompositionComponent": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 880949746678176354
+                },
+                "EditorVisibilityComponent": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 12442876079027355054
+                },
+                "TransformComponent": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 8156903475010653916,
+                    "Parent Entity": "ContainerEntity",
+                    "IsStatic": true
+                }
+            }
+        },
+        "Entity_[825315453696]": {
+            "Id": "Entity_[825315453696]",
+            "Name": "GrassCone",
+            "Components": {
+                "AZ::Render::EditorMeshComponent": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 2344940272222653845,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{4853CD5B-EEE6-54F6-AE8D-D482EA50A368}",
+                                    "subId": 279137758
+                                },
+                                "assetHint": "assets/models/scene/vegetation/default_grassblade_863a7c4b_79ff_59d4_ad78_afdc0a5587aa_.fbx.azmodel"
+                            }
+                        }
+                    }
+                },
+                "EditorDisabledCompositionComponent": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 4312300204069027873
+                },
+                "EditorEntityIconComponent": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 5623649582180167758
+                },
+                "EditorEntitySortComponent": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 10837658473960969722
+                },
+                "EditorInspectorComponent": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 14996983980071988817
+                },
+                "EditorLockComponent": {
+                    "$type": "EditorLockComponent",
+                    "Id": 3883502924894299998
+                },
+                "EditorMaterialComponent": {
+                    "$type": "EditorMaterialComponent",
+                    "Id": 18030676765572589183,
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {
+                                        "materialSlotStableId": 2457817373
+                                    },
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{17173BA7-C4D5-58C2-AAFF-FF0CE3A5247A}"
+                                            },
+                                            "assetHint": "assets/models/scene/vegetation/grassblade_grasscone-mat.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "EditorOnlyEntityComponent": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 3557108557731040613
+                },
+                "EditorPendingCompositionComponent": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 7401456129170564779
+                },
+                "EditorVisibilityComponent": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 608278964655428246
+                },
+                "TransformComponent": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 5328610111235511461,
+                    "Parent Entity": "Entity_[821020486400]",
+                    "Transform Data": {
+                        "Translate": [
+                            0.0850321501493454,
+                            -0.06390626728534698,
+                            0.08005648851394653
+                        ],
+                        "Rotate": [
+                            89.99994659423828,
+                            0.0,
+                            0.0
+                        ],
+                        "UniformScale": 120.0
+                    },
+                    "IsStatic": true
+                }
+            }
+        },
+        "Entity_[829610420992]": {
+            "Id": "Entity_[829610420992]",
+            "Name": "GrassCone",
+            "Components": {
+                "AZ::Render::EditorMeshComponent": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 2344940272222653845,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{4853CD5B-EEE6-54F6-AE8D-D482EA50A368}",
+                                    "subId": 279137758
+                                },
+                                "assetHint": "assets/models/scene/vegetation/default_grassblade_863a7c4b_79ff_59d4_ad78_afdc0a5587aa_.fbx.azmodel"
+                            }
+                        }
+                    }
+                },
+                "EditorDisabledCompositionComponent": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 4312300204069027873
+                },
+                "EditorEntityIconComponent": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 5623649582180167758
+                },
+                "EditorEntitySortComponent": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 10837658473960969722
+                },
+                "EditorInspectorComponent": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 14996983980071988817
+                },
+                "EditorLockComponent": {
+                    "$type": "EditorLockComponent",
+                    "Id": 3883502924894299998
+                },
+                "EditorMaterialComponent": {
+                    "$type": "EditorMaterialComponent",
+                    "Id": 18030676765572589183,
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {
+                                        "materialSlotStableId": 2457817373
+                                    },
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{17173BA7-C4D5-58C2-AAFF-FF0CE3A5247A}"
+                                            },
+                                            "assetHint": "assets/models/scene/vegetation/grassblade_grasscone-mat.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "EditorOnlyEntityComponent": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 3557108557731040613
+                },
+                "EditorPendingCompositionComponent": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 7401456129170564779
+                },
+                "EditorVisibilityComponent": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 608278964655428246
+                },
+                "TransformComponent": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 5328610111235511461,
+                    "Parent Entity": "Entity_[821020486400]",
+                    "Transform Data": {
+                        "Translate": [
+                            0.0,
+                            -0.08280248939990997,
+                            0.08005650341510773
+                        ],
+                        "Rotate": [
+                            89.99994659423828,
+                            0.0,
+                            0.0
+                        ],
+                        "UniformScale": 120.0
+                    },
+                    "IsStatic": true
+                }
+            }
+        },
+        "Entity_[833905388288]": {
+            "Id": "Entity_[833905388288]",
+            "Name": "GrassCone",
+            "Components": {
+                "AZ::Render::EditorMeshComponent": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 2344940272222653845,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{4853CD5B-EEE6-54F6-AE8D-D482EA50A368}",
+                                    "subId": 279137758
+                                },
+                                "assetHint": "assets/models/scene/vegetation/default_grassblade_863a7c4b_79ff_59d4_ad78_afdc0a5587aa_.fbx.azmodel"
+                            }
+                        }
+                    }
+                },
+                "EditorDisabledCompositionComponent": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 4312300204069027873
+                },
+                "EditorEntityIconComponent": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 5623649582180167758
+                },
+                "EditorEntitySortComponent": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 10837658473960969722
+                },
+                "EditorInspectorComponent": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 14996983980071988817
+                },
+                "EditorLockComponent": {
+                    "$type": "EditorLockComponent",
+                    "Id": 3883502924894299998
+                },
+                "EditorMaterialComponent": {
+                    "$type": "EditorMaterialComponent",
+                    "Id": 18030676765572589183,
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {
+                                        "materialSlotStableId": 2457817373
+                                    },
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{17173BA7-C4D5-58C2-AAFF-FF0CE3A5247A}"
+                                            },
+                                            "assetHint": "assets/models/scene/vegetation/grassblade_grasscone-mat.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "EditorOnlyEntityComponent": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 3557108557731040613
+                },
+                "EditorPendingCompositionComponent": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 7401456129170564779
+                },
+                "EditorVisibilityComponent": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 608278964655428246
+                },
+                "TransformComponent": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 5328610111235511461,
+                    "Parent Entity": "Entity_[821020486400]",
+                    "Transform Data": {
+                        "Translate": [
+                            0.0,
+                            0.0,
+                            0.08005642890930176
+                        ],
+                        "Rotate": [
+                            89.99998474121094,
+                            0.0,
+                            0.0
+                        ],
+                        "UniformScale": 130.0
+                    },
+                    "IsStatic": true
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,173 @@
+{
+    "ContainerEntity": {
+        "Id": "ContainerEntity",
+        "Name": "HexagonTile",
+        "Components": {
+            "EditorDisabledCompositionComponent": {
+                "$type": "EditorDisabledCompositionComponent",
+                "Id": 10570996044612899870
+            },
+            "EditorEntityIconComponent": {
+                "$type": "EditorEntityIconComponent",
+                "Id": 16860447047505018822
+            },
+            "EditorEntitySortComponent": {
+                "$type": "EditorEntitySortComponent",
+                "Id": 1115458956346769991,
+                "Child Entity Order": [
+                    "Entity_[1199453105725]"
+                ]
+            },
+            "EditorInspectorComponent": {
+                "$type": "EditorInspectorComponent",
+                "Id": 4041211031542277682
+            },
+            "EditorLockComponent": {
+                "$type": "EditorLockComponent",
+                "Id": 7210278722566029005
+            },
+            "EditorOnlyEntityComponent": {
+                "$type": "EditorOnlyEntityComponent",
+                "Id": 12841129855324114062
+            },
+            "EditorPendingCompositionComponent": {
+                "$type": "EditorPendingCompositionComponent",
+                "Id": 5976133550743767127
+            },
+            "EditorPrefabComponent": {
+                "$type": "EditorPrefabComponent",
+                "Id": 10851464100622033182
+            },
+            "EditorVisibilityComponent": {
+                "$type": "EditorVisibilityComponent",
+                "Id": 17041793572459371975
+            },
+            "TransformComponent": {
+                "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                "Id": 14800890355651020248,
+                "Parent Entity": ""
+            }
+        }
+    },
+    "Entities": {
+        "Entity_[1199453105725]": {
+            "Id": "Entity_[1199453105725]",
+            "Name": "hexagon_fbx",
+            "Components": {
+                "AZ::Render::EditorMeshComponent": {
+                    "$type": "AZ::Render::EditorMeshComponent",
+                    "Id": 14174252189496698397,
+                    "Controller": {
+                        "Configuration": {
+                            "ModelAsset": {
+                                "assetId": {
+                                    "guid": "{6FB5BC04-1FFD-5BBD-A29A-B78B49618331}",
+                                    "subId": 281255663
+                                },
+                                "assetHint": "assets/models/scene/hexagontile/hexagon.fbx.azmodel"
+                            }
+                        }
+                    }
+                },
+                "EditorCylinderShapeComponent": {
+                    "$type": "EditorCylinderShapeComponent",
+                    "Id": 9143128015106920500,
+                    "CylinderShape": {
+                        "Configuration": {
+                            "Height": 0.0020053256303071976,
+                            "Radius": 0.3499999940395355
+                        }
+                    }
+                },
+                "EditorDisabledCompositionComponent": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 2340311616950709356
+                },
+                "EditorEntityIconComponent": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 6611401871049179820
+                },
+                "EditorEntitySortComponent": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 7878713798771257744
+                },
+                "EditorInspectorComponent": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 217176474398031144
+                },
+                "EditorLockComponent": {
+                    "$type": "EditorLockComponent",
+                    "Id": 16742639702476925840
+                },
+                "EditorMaterialComponent": {
+                    "$type": "EditorMaterialComponent",
+                    "Id": 10228316035692572597,
+                    "Controller": {
+                        "Configuration": {
+                            "materials": {
+                                "{}": {
+                                    "MaterialAsset": {
+                                        "assetId": {
+                                            "guid": "{B9B54BFE-915B-5606-B499-C851D936F782}"
+                                        },
+                                        "assetHint": "assets/models/scene/hexagontile/blue.azmaterial"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "EditorOnlyEntityComponent": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 11159626674795042111
+                },
+                "EditorPendingCompositionComponent": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 16078144881682163113
+                },
+                "EditorShapeColliderComponent": {
+                    "$type": "EditorShapeColliderComponent",
+                    "Id": 192010453682019078,
+                    "ColliderConfiguration": {
+                        "MaterialSlots": {
+                            "Slots": [
+                                {
+                                    "Name": "Entire object"
+                                }
+                            ]
+                        }
+                    },
+                    "ShapeConfigs": [
+                        {
+                            "$type": "CookedMeshShapeConfiguration",
+                            "CookedData": "TlhTAUNWWE0OAAAAAAAAAElDRQFDTEhMCQAAABAAAAAYAAAACgAAADAAAABVbX2+U219Pshrg7rTaoOyMzOzPshrg7pUbX0+VG19Pshrg7ozM7M+AAAAAMhrg7pXbX0+UW19vshrg7o+IEUzMzOzvshrg7pTbX2+VW19vshrg7ozM7O+02oDs8hrg7pVbX2+U219PshrgzrTaoOyMzOzPshrgzozM7O+02oDs8hrgzpTbX2+VW19vshrgzo+IEUzMzOzvshrgzpUbX0+VG19PshrgzozM7M+AAAAAMhrgzpXbX0+UW19vshrgzoAAAAAAAAAAAAAgL/Ia4O6AAAICBfvw75fg2w/AAAAACmPpb4IAAQFX4NsvxPvwz4AAAAAKI+lvgwABAMS78O+XoNsvwAAAAAoj6W+EAAEAV+DbL8Z78O+AAAAACmPpb4UAAQCFe/DPl+DbD8AAAAAKI+lvhgABAVfg2w/Fe/DPgAAAAApj6W+HAAEBwAAAAAAAAAAAACAP8hrg7ogAAgAGe/DPl2DbL8AAAAAKI+lvigABABgg2w/FO/DvgAAAAApj6W+LAAEAAABAgMEBQYHCAkBAAgABwoLBgUMCwoHBg0CAQkNDgMCDw4NCQgKCwwPDAUEDwQDDgABAAUABgAJAAgAAwAEAAIBBwEFAQICBAIHAwQDCAMHBAcFBgUHBgcGCQcJBwgICQABAgABBQAFBgAGCQAICQADCAADBAACBAECBwEFBwIEBwMEBwMHCAUGBwYHCQcICQAAAAAzM7O+MzOzvshrg7ozM7M+MzOzPshrgzrmIzY6jhKhN0sNUqgcw7emSw1SqI4SoTf97lIZHMO3pv3uUhkOEiE4GPiVMRMhmbCBpr0sAACAvwAAgL/Ia4M6xROzPn7AFzp+wBc6",
+                            "Type": 1
+                        }
+                    ],
+                    "SubdivisionCount": 8
+                },
+                "EditorStaticRigidBodyComponent": {
+                    "$type": "EditorStaticRigidBodyComponent",
+                    "Id": 8923323786404048198
+                },
+                "EditorTagComponent": {
+                    "$type": "EditorTagComponent",
+                    "Id": 1209869738497250556,
+                    "Tags": [
+                        "Tile"
+                    ]
+                },
+                "EditorVisibilityComponent": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 3146424897529290436
+                },
+                "TransformComponent": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 2991537076811935311,
+                    "Parent Entity": "ContainerEntity",
+                    "IsStatic": true
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "materialType": "@gemroot:Atom_Feature_Common@/Assets/Materials/Types/StandardPBR.materialtype",
+    "materialTypeVersion": 5,
+    "propertyValues": {
+        "baseColor.color": [
+            0.3685206472873688,
+            0.45305562019348145,
+            0.7700312733650208,
+            1.0
+        ],
+        "emissive.color": [
+            1.0,
+            0.699999988079071,
+            0.10000000149011612,
+            1.0
+        ],
+        "emissive.intensity": 1.0,
+        "general.castShadows": false,
+        "general.enableShadows": false,
+        "opacity.factor": 1.0,
+        "opacity.mode": "TintedTransparent"
+    }
+}

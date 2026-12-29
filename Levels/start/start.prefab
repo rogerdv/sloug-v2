@@ -1,0 +1,198 @@
+{
+    "ContainerEntity": {
+        "Id": "Entity_[1146574390643]",
+        "Name": "Level",
+        "Components": {
+            "Component_[10641544592923449938]": {
+                "$type": "EditorInspectorComponent",
+                "Id": 10641544592923449938
+            },
+            "Component_[12039882709170782873]": {
+                "$type": "EditorOnlyEntityComponent",
+                "Id": 12039882709170782873
+            },
+            "Component_[12265484671603697631]": {
+                "$type": "EditorPendingCompositionComponent",
+                "Id": 12265484671603697631
+            },
+            "Component_[14126657869720434043]": {
+                "$type": "EditorEntitySortComponent",
+                "Id": 14126657869720434043,
+                "Child Entity Order": [
+                    "Entity_[352624177400]"
+                ]
+            },
+            "Component_[15230859088967841193]": {
+                "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                "Id": 15230859088967841193,
+                "Parent Entity": ""
+            },
+            "Component_[16239496886950819870]": {
+                "$type": "EditorDisabledCompositionComponent",
+                "Id": 16239496886950819870
+            },
+            "Component_[5688118765544765547]": {
+                "$type": "EditorEntityIconComponent",
+                "Id": 5688118765544765547
+            },
+            "Component_[7247035804068349658]": {
+                "$type": "EditorPrefabComponent",
+                "Id": 7247035804068349658
+            },
+            "Component_[9307224322037797205]": {
+                "$type": "EditorLockComponent",
+                "Id": 9307224322037797205
+            },
+            "Component_[9562516168917670048]": {
+                "$type": "EditorVisibilityComponent",
+                "Id": 9562516168917670048
+            },
+            "LocalViewBookmarkComponent": {
+                "$type": "LocalViewBookmarkComponent",
+                "Id": 1290452037346922644,
+                "LocalBookmarkFileName": "start_1697236353301802388.setreg"
+            }
+        }
+    },
+    "Entities": {
+        "Entity_[352624177400]": {
+            "Id": "Entity_[352624177400]",
+            "Name": "Menu",
+            "Components": {
+                "EditorDisabledCompositionComponent": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 15195283224224812615
+                },
+                "EditorEntityIconComponent": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 1643559814345292039
+                },
+                "EditorEntitySortComponent": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 2891273744083231500
+                },
+                "EditorInspectorComponent": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 18372867435464348643
+                },
+                "EditorLockComponent": {
+                    "$type": "EditorLockComponent",
+                    "Id": 4454918798372620671
+                },
+                "EditorOnlyEntityComponent": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 2101822069584062705
+                },
+                "EditorPendingCompositionComponent": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 7492120481577292923
+                },
+                "EditorScriptCanvasComponent": {
+                    "$type": "EditorScriptCanvasComponent",
+                    "Id": 17929211141136772083,
+                    "configuration": {
+                        "sourceHandle": {
+                            "id": "{12E77842-2F16-57E5-82FF-AE6B2B2DF8DF}",
+                            "path": "Assets/SriptCanvas/UI/MainMenu.scriptcanvas"
+                        },
+                        "sourceName": "MainMenu.scriptcanvas",
+                        "propertyOverrides": {
+                            "source": {
+                                "id": "{12E77842-2F16-57E5-82FF-AE6B2B2DF8DF}",
+                                "path": "Assets/SriptCanvas/UI/MainMenu.scriptcanvas"
+                            },
+                            "variables": [
+                                {
+                                    "Datum": {
+                                        "isOverloadedStorage": false,
+                                        "scriptCanvasType": {
+                                            "m_type": 4,
+                                            "m_azType": "{A96A5037-AD0D-43B6-9948-ED63438C4A52}"
+                                        },
+                                        "isNullPointer": false,
+                                        "$type": "AzFramework::Scripts::SpawnableScriptAssetRef",
+                                        "label": "GameplayScene"
+                                    },
+                                    "VariableId": {
+                                        "m_id": "{BE9D7CD5-7F20-403B-821E-E91777D5A47F}"
+                                    },
+                                    "VariableName": "GameplayScene",
+                                    "InitialValueSource": 1
+                                }
+                            ],
+                            "overrides": [
+                                {
+                                    "Datum": {
+                                        "isOverloadedStorage": false,
+                                        "scriptCanvasType": {
+                                            "m_type": 4,
+                                            "m_azType": "{A96A5037-AD0D-43B6-9948-ED63438C4A52}"
+                                        },
+                                        "isNullPointer": false,
+                                        "$type": "AzFramework::Scripts::SpawnableScriptAssetRef",
+                                        "value": {
+                                            "asset": {
+                                                "assetId": {
+                                                    "guid": "{52468CB8-76FA-501A-9A43-C012BF12E9E8}",
+                                                    "subId": 88734615
+                                                },
+                                                "assetHint": "levels/game/game.spawnable"
+                                            }
+                                        },
+                                        "label": "GameplayScene"
+                                    },
+                                    "InputControlVisibility": 850104567,
+                                    "VariableId": {
+                                        "m_id": "{BE9D7CD5-7F20-403B-821E-E91777D5A47F}"
+                                    },
+                                    "VariableName": "GameplayScene",
+                                    "InitialValueSource": 1
+                                }
+                            ]
+                        }
+                    }
+                },
+                "EditorVisibilityComponent": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 9994702127795485254
+                },
+                "ScriptEditorComponent": {
+                    "$type": "ScriptEditorComponent",
+                    "Id": 536582488120542550,
+                    "ScriptComponent": {
+                        "Script": {
+                            "assetId": {
+                                "guid": "{94BD1E3D-1725-5367-98B9-955F5BAF23EF}",
+                                "subId": 1
+                            },
+                            "assetHint": "assets/scripts/utils/displaymousecursor.luac"
+                        }
+                    },
+                    "ScriptAsset": {
+                        "assetId": {
+                            "guid": "{94BD1E3D-1725-5367-98B9-955F5BAF23EF}",
+                            "subId": 1
+                        },
+                        "assetHint": "assets/scripts/utils/displaymousecursor.luac"
+                    }
+                },
+                "TransformComponent": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 1189315434374423722,
+                    "Parent Entity": "Entity_[1146574390643]"
+                },
+                "UiCanvasAssetRefComponent": {
+                    "$type": "GenericComponentWrapper",
+                    "Id": 10950055512349221417,
+                    "m_template": {
+                        "$type": "UiCanvasAssetRefComponent",
+                        "CanvasAssetRef": {
+                            "AssetPath": "assets/ui/mainmenu.uicanvas"
+                        },
+                        "IsAutoLoad": true
+                    }
+                }
+            }
+        }
+    }
+}
