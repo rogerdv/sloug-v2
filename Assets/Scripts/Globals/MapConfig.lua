@@ -11,7 +11,7 @@ local MapConfig = {
     -- 30 columns by 26 rows cover a square area (about 18 x 18 m)
     MAP_WIDTH = 30,       -- columns (X)
     MAP_HEIGHT = 26,      -- rows (Y)
-    MAP_SEED = 12345,     -- same seed, same map
+    MAP_SEED = 12345,     -- world seed, one per game: every map derives from it
 
     WATER_REGIONS = 7,
     WATER_MIN_RADIUS = 1,
@@ -24,9 +24,6 @@ local MapConfig = {
     EDGE_FILL_CHANCE = 0.6, -- chance to keep each outer-ring tile of a region of water (irregular shores)
 
     DECORATION_CHANCE = 0.15, -- chance for a land tile to receive a decoration
-
-    EXIT_MIN = 1,         -- access points to other maps (at most one per side, max 4)
-    EXIT_MAX = 3,
 }
 
 return MapConfig

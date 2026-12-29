@@ -7,6 +7,7 @@ local GridCoordinates = require("Assets.Scripts.Utils.GridCoordinates")
 
 local MapSpawner = {
     Properties = {
+        MapEventsAsset = { default = ScriptEventsAssetRef(), description = "MapEvents.scriptevents, used to receive LoadMap" },
         TileGround = { default = SpawnableScriptAssetRef(), description = "Normal tile prefab" },
         TileWater = { default = SpawnableScriptAssetRef(), description = "Water tile prefab" },
         TileHill = { default = SpawnableScriptAssetRef(), description = "Elevated tile prefab" },
@@ -37,10 +38,31 @@ function MapSpawner:OnActivate()
     self.failedPrefabs = {} -- prefab keys already reported
     self.map = RectMapGenerator.Generate(MapConfig, Decorations)
     self:SpawnMap()
+
+    if MapEvents ~= nil then
+        self.mapEventsHandler = MapEvents.Connect(self)
+    else
+        Debug.Warning(false, "MapSpawner: MapEvents is not registered; set MapEventsAsset to change maps")
+    end
+end
+
+--- Replaces the current map with another one of the world (MapEvents).
+-- @param mapX number: map column in the world
+-- @param mapY number: map row in the world
+-- @return boolean: true, so the caller knows a spawner handled the request
+function MapSpawner:LoadMap(mapX, mapY)
+    self:CleanupMap()
+    self.map = RectMapGenerator.Generate(MapConfig, Decorations, mapX, mapY)
+    self:SpawnMap()
+    return true
 end
 
 --- Despawns everything this component created.
 function MapSpawner:OnDeactivate()
+    if self.mapEventsHandler ~= nil then
+        self.mapEventsHandler:Disconnect()
+        self.mapEventsHandler = nil
+    end
     self:CleanupMap()
     self.mediator = nil
 end

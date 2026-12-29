@@ -18,6 +18,20 @@ function Rng.New(seed)
     return stream
 end
 
+--- Combines integers into a seed. It is not linear, so neighboring inputs
+-- (adjacent maps) produce unrelated results. All products stay below 2^53.
+-- @param ... number: integers, negative ones included
+-- @return number: integer in [0, 2147483647)
+function Rng.Hash(...)
+    local hash = 1
+    for _, value in ipairs({ ... }) do
+        hash = (hash + math.floor(value)) % MODULUS
+        hash = (hash * (hash % 65521 + 1) + 12345) % MODULUS
+        hash = (hash * MULTIPLIER) % MODULUS
+    end
+    return hash
+end
+
 --- Advances the stream.
 -- @return number: value in [0, 1)
 function Rng:Next()

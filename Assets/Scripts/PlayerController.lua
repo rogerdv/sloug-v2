@@ -7,6 +7,9 @@
 --   Gamepad left stick (JoystickX / JoystickY): one step per push; the stick
 --   must return to the center before it can trigger another step.
 --
+-- Enter / gamepad A (EnterMap, defined in GameInput.inputbindings) travels to the
+-- neighbor map while the player stands idle on an exit tile.
+--
 -- The movement rules (neighbors, walkability, elevation) and the stick state
 -- machine live in the pure module sim/HexMovement.lua.
 
@@ -18,6 +21,10 @@ local HexMovement = require("Assets.Scripts.sim.HexMovement")
 
 local PlayerController = {
     Properties = {
+        MapEventsAsset = {
+            default = ScriptEventsAssetRef(),
+            description = "MapEvents.scriptevents, used to ask the map spawner to load another map",
+        },
         ModelEntity = {
             default = EntityId(),
             description = "Child entity with Actor and AnimGraph components where the Move parameter is set",
@@ -144,6 +151,13 @@ function PlayerController:PlaceOnStartCell()
         end
     end
 
+    self:PlaceOnCell(col, row)
+end
+
+--- Snaps the player to the walkable tile nearest to a grid position.
+-- @param col number: desired column
+-- @param row number: desired row
+function PlayerController:PlaceOnCell(col, row)
     self.cell = HexMovement.FindStartCell(self.map, col, row)
     if self.cell == nil then
         Debug.Warning(false, "PlayerController: the map has no cells; movement is disabled")
@@ -168,6 +182,15 @@ function PlayerController:ConnectInput()
     end
 
     local controller = self
+
+    connect("EnterMap", {
+        --- Travels through the exit under the player, if any.
+        -- @param listener table: this listener (unused)
+        -- @param value number: input value (unused)
+        OnPressed = function(listener, value)
+            controller:TryEnterMap()
+        end,
+    })
 
     for _, direction in ipairs(DIRECTION_EVENTS) do
         connect(direction, {
@@ -243,6 +266,33 @@ function PlayerController:TryStep(direction)
     }
     self:SetWalking(true)
     self:RefreshTick()
+    return true
+end
+
+--- Travels to the neighbor map if the player is idle on an exit tile.
+-- The map spawner rebuilds the visible map and this component rebuilds its
+-- private copy of the same map.
+-- @return boolean: true when the map changed
+function PlayerController:TryEnterMap()
+    if self.step ~= nil or self.cell == nil or self.cell.exit == nil then
+        return false
+    end
+
+    if MapEvents == nil or MapEvents.Broadcast.LoadMap == nil then
+        Debug.Error(false, "PlayerController: MapEvents.LoadMap is not available; check MapEvents.scriptevents and MapEventsAsset")
+        return false
+    end
+
+    local exit = self.cell.exit
+    local mapX, mapY = RectMapGenerator.NeighborMap(self.map, exit)
+    if MapEvents.Broadcast.LoadMap(mapX, mapY) ~= true then
+        Debug.Error(false, "PlayerController: no map spawner loaded the new map; check its MapEventsAsset")
+        return false
+    end
+
+    self.map = RectMapGenerator.Generate(MapConfig, Decorations, mapX, mapY)
+    local col, row = RectMapGenerator.ArrivalPosition(self.map, exit)
+    self:PlaceOnCell(col, row)
     return true
 end
 

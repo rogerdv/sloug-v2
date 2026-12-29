@@ -5,7 +5,8 @@
 --   map.width, map.height : map size in columns and rows
 --   map.minCol, map.maxCol: column bounds (0,0 is the map center)
 --   map.minRow, map.maxRow: row bounds
---   map.seed              : seed used
+--   map.x, map.y          : position of the map in the world (see sim/WorldLayout.lua)
+--   map.seed              : seed of this map, derived from the world seed
 --   map.cells             : cells indexed by "col:row"
 --   map.cellOrder         : cells as an array, in a stable order (use it to iterate)
 --   map.exits             : access points to other maps
@@ -21,10 +22,10 @@
 -- Exit:
 --   col, row              : border cell
 --   side                  : side index 1..4 (see SIDE_NAMES)
---   targetSeed            : seed of the neighbor map reached through this exit
 
 local Rng = require("Assets.Scripts.sim.Rng")
 local GridCoordinates = require("Assets.Scripts.Utils.GridCoordinates")
+local WorldLayout = require("Assets.Scripts.sim.WorldLayout")
 
 local RectMapGenerator = {}
 
@@ -58,6 +59,40 @@ end
 -- @return number: distance in tiles
 function RectMapGenerator.Distance(col1, row1, col2, row2)
     return GridCoordinates.Distance(col1, row1, col2, row2)
+end
+
+--- World position of the map reached through an exit.
+-- @param map table: origin map
+-- @param exit table: exit taken (side)
+-- @return number, number: map column and row in the world
+function RectMapGenerator.NeighborMap(map, exit)
+    local side = RectMapGenerator.SIDE_NAMES[exit.side]
+    if side == "north" then
+        return map.x, map.y + 1
+    elseif side == "south" then
+        return map.x, map.y - 1
+    elseif side == "east" then
+        return map.x + 1, map.y
+    end
+    return map.x - 1, map.y
+end
+
+--- Grid position where a traveller appears in the neighbor map: the border
+-- opposite to the exit taken, keeping the coordinate along that border.
+-- The tile may not be walkable there; see HexMovement.FindStartCell.
+-- @param map table: destination map
+-- @param exit table: exit taken in the origin map (col, row, side)
+-- @return number, number: column and row
+function RectMapGenerator.ArrivalPosition(map, exit)
+    local side = RectMapGenerator.SIDE_NAMES[exit.side]
+    if side == "north" then
+        return exit.col, map.minRow
+    elseif side == "south" then
+        return exit.col, map.maxRow
+    elseif side == "east" then
+        return map.minCol, exit.row
+    end
+    return map.maxCol, exit.row
 end
 
 --- Creates a rectangular map made only of walkable ground, centered on (0, 0).
@@ -197,58 +232,39 @@ local function closeUnreachable(map)
     end
 end
 
---- Side of the rectangular map a cell belongs to. Corners belong to no side.
--- @param cell table: cell to classify
+--- Turns water into ground along a shortest path from a cell to the map center.
 -- @param map table: map being generated
--- @return number|nil: side index 1..4
-local function sideOf(cell, map)
-    -- Same order as SIDE_NAMES.
-    local onSide = {
-        cell.row == map.maxRow,
-        cell.col == map.maxCol,
-        cell.row == map.minRow,
-        cell.col == map.minCol,
-    }
-    local found, matches = nil, 0
-    for side = 1, 4 do
-        if onSide[side] then
-            found, matches = side, matches + 1
+-- @param cell table: cell that must become reachable
+local function carvePath(map, cell)
+    while cell do
+        if cell.terrain == "water" then
+            cell.terrain = "ground"
+            cell.walkable = true
         end
+        local nextCell = nil
+        local best = RectMapGenerator.Distance(cell.col, cell.row, 0, 0)
+        for _, neighbor in ipairs(cell.neighbors) do
+            local distance = RectMapGenerator.Distance(neighbor.col, neighbor.row, 0, 0)
+            if distance < best then
+                nextCell, best = neighbor, distance
+            end
+        end
+        cell = nextCell
     end
-    if matches == 1 then
-        return found
-    end
-    return nil
 end
 
---- Creates the access points, at most one per side, on reachable border cells.
+--- Creates the access points dictated by the world layout. Their position is
+-- shared with the neighbor map, so the terrain adapts to them.
 -- @param map table: map being generated
--- @param rng table: random stream
--- @param minExits number: minimum wanted
--- @param maxExits number: maximum wanted
-local function placeExits(map, rng, minExits, maxExits)
-    local candidates = { {}, {}, {}, {} }
-    for _, cell in ipairs(map.cellOrder) do
-        local side = cell.walkable and sideOf(cell, map)
-        if side then
-            table.insert(candidates[side], cell)
+-- @param worldSeed number: seed of the game
+local function placeExits(map, worldSeed)
+    for _, exit in ipairs(WorldLayout.Exits(worldSeed, map.x, map.y, map)) do
+        local cell = RectMapGenerator.GetCell(map, exit.col, exit.row)
+        if not findReachable(map)[cell] then
+            carvePath(map, cell)
         end
-    end
-
-    local sides = {}
-    for side = 1, 4 do
-        if #candidates[side] > 0 then
-            table.insert(sides, side)
-        end
-    end
-
-    local wanted = rng:Int(minExits, maxExits)
-    while #map.exits < wanted and #sides > 0 do
-        -- Removing the chosen side prevents two exits on the same one.
-        local side = table.remove(sides, rng:Int(1, #sides))
-        local cell = candidates[side][rng:Int(1, #candidates[side])]
-        cell.exit = { col = cell.col, row = cell.row, side = side, targetSeed = rng:Int(1, 2147483646) }
-        table.insert(map.exits, cell.exit)
+        cell.exit = exit
+        table.insert(map.exits, exit)
     end
 end
 
@@ -305,10 +321,15 @@ end
 --- Generates a complete rectangular map.
 -- @param config table: values with the field names of Globals/MapConfig.lua
 -- @param decorations table: array of { id, weight, blocks }
+-- @param mapX number|nil: map column in the world, 0 when omitted
+-- @param mapY number|nil: map row in the world, 0 when omitted
 -- @return table: the map (see the header of this file)
-function RectMapGenerator.Generate(config, decorations)
-    local rng = Rng.New(config.MAP_SEED)
-    local map = createEmptyMap(config.MAP_WIDTH, config.MAP_HEIGHT, config.MAP_SEED)
+function RectMapGenerator.Generate(config, decorations, mapX, mapY)
+    local x, y = mapX or 0, mapY or 0
+    local mapSeed = WorldLayout.MapSeed(config.MAP_SEED, x, y)
+    local rng = Rng.New(mapSeed)
+    local map = createEmptyMap(config.MAP_WIDTH, config.MAP_HEIGHT, mapSeed)
+    map.x, map.y = x, y
 
     local regions = {}
     placeRegions(map, rng, regions, "water", config.WATER_REGIONS,
@@ -317,8 +338,8 @@ function RectMapGenerator.Generate(config, decorations)
         config.HILL_MIN_RADIUS, config.HILL_MAX_RADIUS)
     paintRegions(map, rng, regions, config.EDGE_FILL_CHANCE)
 
+    placeExits(map, config.MAP_SEED)
     closeUnreachable(map)
-    placeExits(map, rng, config.EXIT_MIN, config.EXIT_MAX)
     placeDecorations(map, rng, decorations, config.DECORATION_CHANCE)
 
     return map

@@ -399,6 +399,22 @@
                                 },
                                 {
                                     "$type": "AzFramework::ScriptPropertyGenericClass",
+                                    "id": 1173265227,
+                                    "name": "MapEventsAsset",
+                                    "value": {
+                                        "$type": "ScriptEventsAssetRef",
+                                        "value": {
+                                            "Asset": {
+                                                "assetId": {
+                                                    "guid": "{5B552C76-F1DC-5540-B1B1-3D4743ECA479}"
+                                                },
+                                                "assetHint": "assets/scriptevents/mapevents.scriptevents"
+                                            }
+                                        }
+                                    }
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyGenericClass",
                                     "id": 3126036483,
                                     "name": "ModelEntity",
                                     "value": {
@@ -673,6 +689,19 @@
                     "$type": "EditorVisibilityComponent",
                     "Id": 15471860320776643250
                 },
+                "InputConfigurationComponent": {
+                    "$type": "GenericComponentWrapper",
+                    "Id": 1900000000000000010,
+                    "m_template": {
+                        "$type": "InputConfigurationComponent",
+                        "Input Event Bindings": {
+                            "assetId": {
+                                "guid": "{ECED8F87-3DC6-528C-9111-94FD47851EC8}"
+                            },
+                            "assetHint": "assets/input/gameinput.inputbindings"
+                        }
+                    }
+                },
                 "ScriptEditorComponent": {
                     "$type": "ScriptEditorComponent",
                     "Id": 17658090664940159805,
@@ -709,6 +738,22 @@
                                                     "subId": 3735839418
                                                 },
                                                 "assetHint": "prefabs/grass.spawnable"
+                                            }
+                                        }
+                                    }
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyGenericClass",
+                                    "id": 1173265227,
+                                    "name": "MapEventsAsset",
+                                    "value": {
+                                        "$type": "ScriptEventsAssetRef",
+                                        "value": {
+                                            "Asset": {
+                                                "assetId": {
+                                                    "guid": "{5B552C76-F1DC-5540-B1B1-3D4743ECA479}"
+                                                },
+                                                "assetHint": "assets/scriptevents/mapevents.scriptevents"
                                             }
                                         }
                                     }
