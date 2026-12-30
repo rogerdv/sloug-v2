@@ -1,23 +1,35 @@
--- Player movement controller for the hexagonal map.
--- The player walks one adjacent tile per command; new commands are not accepted
--- until the current step has finished.
+-- Player movement, input and turn-based command controller.
+--
+-- Two operating modes:
+--   * Director mode (default when GameDirectorEntity is valid and PlayerEvents /
+--     ActorEvents are registered): movement, attacks, abilities and end-turn
+--     requests are sent through PlayerEvents (addressed to GameDirectorEntity)
+--     and confirmed back through ActorEvents (addressed to this entityId).
+--   * Local fallback mode (missing bus assets or missing GameDirectorEntity):
+--     the player still walks locally and travels between maps with MapEvents,
+--     while combat actions are disabled. A single Debug.Warning explains why.
 --
 -- Input events (defined in PlayerInput.inputbindings):
 --   Q = NWest, W = North, E = NEast, A = SWest, S = South, D = SEast.
 --   Gamepad left stick (JoystickX / JoystickY): one step per push; the stick
 --   must return to the center before it can trigger another step.
+--   Tab / gamepad Select (ToggleSelector): cycle living enemy targets.
+--   Space / gamepad R1 (Attack): basic weapon attack on selected target.
+--   F / gamepad X (CastAbility): use the selected ability of the hotbar.
+--   C / gamepad B (NextAbility): select the next ability in the hotbar.
+--   R / gamepad Y (EndTurn): end the player's turn.
 --
 -- Enter / gamepad A (EnterMap, defined in GameInput.inputbindings) travels to the
--- neighbor map while the player stands idle on an exit tile.
---
--- The movement rules (neighbors, walkability, elevation) and the stick state
--- machine live in the pure module sim/HexMovement.lua.
+-- neighbor map while the player stands idle on an exit tile; in director mode it
+-- also notifies GameDirector with PlayerEvents.MapEntered.
 
 local MapConfig = require("Assets.Scripts.Globals.MapConfig")
 local Decorations = require("Assets.Scripts.data.Decorations")
+local Abilities = require("Assets.Scripts.data.Abilities")
 local RectMapGenerator = require("Assets.Scripts.sim.RectMapGenerator")
 local GridCoordinates = require("Assets.Scripts.Utils.GridCoordinates")
 local HexMovement = require("Assets.Scripts.sim.HexMovement")
+local AbilitySystem = require("Assets.Scripts.sim.AbilitySystem")
 
 local PlayerController = {
     Properties = {
@@ -48,6 +60,26 @@ local PlayerController = {
         JoystickHysteresisDeg = {
             default = 14.0,
             description = "Angular margin in degrees required to switch to another stick sector while settling",
+        },
+        ClassId = {
+            default = "mage",
+            description = "Player class id from data/Classes.lua, used to build the default ability hotbar",
+        },
+        GameDirectorEntity = {
+            default = EntityId(),
+            description = "Entity running GameDirector.lua; required for turn-based movement and combat",
+        },
+        AbilityHotbar = {
+            default = "",
+            description = "Optional comma-separated ability ids overriding the default active/sustained class hotbar",
+        },
+        PlayerEventsAsset = {
+            default = ScriptEventsAssetRef(),
+            description = "PlayerEvents.scriptevents asset, used to send player action requests to GameDirector",
+        },
+        ActorEventsAsset = {
+            default = ScriptEventsAssetRef(),
+            description = "ActorEvents.scriptevents asset, used to receive BindActor, steps, stats and turn events",
         },
     }
 }
@@ -84,7 +116,42 @@ local function standingPosition(cell)
     return x, y, z + MapConfig.TILE_TOP
 end
 
---- Reads the properties, places the player on a tile and connects the input.
+--- Trims leading and trailing whitespace from a string.
+-- @param text string: input text
+-- @return string: trimmed text
+local function trim(text)
+    return (string.gsub(text, "^%s+", ""):gsub("%s+$", ""))
+end
+
+--- Builds the hotbar array: explicit CSV list if non-empty, else active/sustained class abilities.
+-- @param classId string: player class id from data/Classes.lua
+-- @param csv string or nil: comma-separated ability ids from AbilityHotbar property
+-- @return table: ordered array of ability id strings
+local function buildAbilityBar(classId, csv)
+    local bar = {}
+    if type(csv) == "string" and csv ~= "" then
+        for token in string.gmatch(csv, "([^,]+)") do
+            local abilityId = trim(token)
+            if abilityId ~= "" and Abilities[abilityId] ~= nil then
+                bar[#bar + 1] = abilityId
+            end
+        end
+        if #bar > 0 then
+            return bar
+        end
+    end
+
+    local classIds = AbilitySystem.GetClassAbilityIds(classId) or {}
+    for _, abilityId in ipairs(classIds) do
+        local def = Abilities[abilityId]
+        if def ~= nil and (def.kind == "active" or def.kind == "sustained") then
+            bar[#bar + 1] = abilityId
+        end
+    end
+    return bar
+end
+
+--- Reads the properties, places the player on a tile, connects input and the event bus.
 function PlayerController:OnActivate()
     -- Copy the tunable values: self.Properties is never written at runtime.
     self.stepDuration = math.max(self.Properties.StepDuration, 0.0)
@@ -101,18 +168,45 @@ function PlayerController:OnActivate()
         self.modelEntity = nil
     end
 
+    self.classId = self.Properties.ClassId
+    if type(self.classId) ~= "string" or self.classId == "" then
+        self.classId = "mage"
+    end
+    self.abilityBar = buildAbilityBar(self.classId, self.Properties.AbilityHotbar)
+    self.selectedAbilityIndex = #self.abilityBar > 0 and 1 or 0
+    self.selectedTargetIndex = 1
+
+    self.playerStats = nil
+    self.actorId = nil
+    self.awaitingMove = false
+    self.isDead = false
+    self.isPlayerTurn = true
+    self.turnNumber = 1
+    self.lastRejectionReason = nil
+    self.lastDamage = nil
+    self.warningsIssued = {}
+    self.enemyCells = {}
+    self.enemyEntities = {}
+    self.enemyAlive = {}
+    self.enemyOrder = {}
+
     self.stickX = 0.0
     self.stickY = 0.0
     self.stickState = HexMovement.CreateJoystickState()
     self.step = nil -- step in progress, nil while the player is idle
     self.tickHandler = nil
+    self.actorEventsHandler = nil
+    self.actorEventsHandlerTable = nil
+    self.mapX = 0
+    self.mapY = 0
 
     -- Private copy of the map: the generator is deterministic, so it matches
-    -- the one MapSpawner builds without sharing any table between components.
-    self.map = RectMapGenerator.Generate(MapConfig, Decorations)
+    -- the one MapSpawner and GameDirector build without sharing tables.
+    self.map = RectMapGenerator.Generate(MapConfig, Decorations, self.mapX, self.mapY)
 
     self:PlaceOnStartCell()
     self:ConnectInput()
+    self:ConnectDirectorBus()
 end
 
 --- Disconnects every bus handler and releases the instance data.
@@ -128,6 +222,12 @@ function PlayerController:OnDeactivate()
     self.inputHandlers = nil
     self.inputListeners = nil
 
+    if self.actorEventsHandler ~= nil then
+        self.actorEventsHandler:Disconnect()
+        self.actorEventsHandler = nil
+    end
+    self.actorEventsHandlerTable = nil
+
     if self.step ~= nil then
         self:SetWalking(false)
         self.step = nil
@@ -137,6 +237,157 @@ function PlayerController:OnDeactivate()
     self.cell = nil
     self.stickState = nil
     self.modelEntity = nil
+    self.gameDirectorEntity = nil
+    self.playerStats = nil
+    self.enemyCells = nil
+    self.enemyEntities = nil
+    self.enemyAlive = nil
+    self.enemyOrder = nil
+    self.abilityBar = nil
+    self.warningsIssued = nil
+    self.actorId = nil
+    self.awaitingMove = false
+    self.directorMode = false
+end
+
+--- Logs a warning once per key during this activation.
+-- @param key string: warning identifier
+-- @param message string: warning text
+function PlayerController:WarnOnce(key, message)
+    if self.warningsIssued == nil then
+        self.warningsIssued = {}
+    end
+    if not self.warningsIssued[key] then
+        self.warningsIssued[key] = true
+        Debug.Warning(false, message)
+    end
+end
+
+--- Connects ActorEvents on this entity and enables director mode when prerequisites exist.
+-- Otherwise leaves directorMode = false and warns once (local fallback mode).
+function PlayerController:ConnectDirectorBus()
+    self.directorMode = false
+
+    local gdEntity = self.Properties.GameDirectorEntity
+    local gdValid = gdEntity ~= nil and gdEntity:IsValid()
+    if not gdValid then
+        self:WarnOnce("GameDirectorEntityMissing",
+            "PlayerController: GameDirectorEntity is missing or invalid; using local movement without turn combat")
+        return
+    end
+    if PlayerEvents == nil or PlayerEvents.Event == nil
+        or ActorEvents == nil or ActorEvents.Connect == nil then
+        self:WarnOnce("PlayerBusesMissing",
+            "PlayerController: PlayerEvents/ActorEvents is not registered; set the .scriptevents assets (using local movement)")
+        return
+    end
+
+    self.gameDirectorEntity = gdEntity
+    self.directorMode = true
+
+    local controller = self
+    self.actorEventsHandlerTable = {
+        --- Receives BindActor addressed to the player entity.
+        -- @param handler table: handler table (unused)
+        -- @param actorId number: player actor id in the simulation
+        -- @param isPlayer boolean: true when this is the player
+        -- @param col number: initial column
+        -- @param row number: initial row
+        -- @param mapX number: world map column
+        -- @param mapY number: world map row
+        -- @return nil
+        BindActor = function(handler, actorId, isPlayer, col, row, mapX, mapY)
+            return controller:OnBindActor(actorId, isPlayer, col, row, mapX, mapY)
+        end,
+        --- Receives ActorStepped addressed to the player entity (player or copied NPC steps).
+        -- @param handler table: handler table (unused)
+        -- @param actorId number: actor id that stepped
+        -- @param col number: destination column
+        -- @param row number: destination row
+        -- @return nil
+        ActorStepped = function(handler, actorId, col, row)
+            return controller:OnActorStepped(actorId, col, row)
+        end,
+        --- Receives ActorStats for the player.
+        -- @param handler table: handler table (unused)
+        -- @param actorId number: actor id the stats belong to
+        -- @param hp number: current health points
+        -- @param maxHp number: maximum health points
+        -- @param energy number: current energy
+        -- @param maxEnergy number: maximum energy
+        -- @param level number: character level
+        -- @param xp number: accumulated experience points
+        -- @param attributePoints number: unspent attribute points
+        -- @param abilityPoints number: unspent ability points
+        -- @return nil
+        ActorStats = function(handler, actorId, hp, maxHp, energy, maxEnergy, level, xp, attributePoints, abilityPoints)
+            return controller:OnActorStats(actorId, hp, maxHp, energy, maxEnergy, level, xp, attributePoints, abilityPoints)
+        end,
+        --- Receives ActorDamaged addressed to this entity (or copied NPC damage).
+        -- @param handler table: handler table (unused)
+        -- @param actorId number: damaged actor id
+        -- @param amount number: HP lost
+        -- @param hpLeft number: HP remaining
+        -- @param damageType string: damage type id
+        -- @return nil
+        ActorDamaged = function(handler, actorId, amount, hpLeft, damageType)
+            return controller:OnActorDamaged(actorId, amount, hpLeft, damageType)
+        end,
+        --- Receives ActorDied addressed to this entity (or copied NPC death).
+        -- @param handler table: handler table (unused)
+        -- @param actorId number: dead actor id
+        -- @return nil
+        ActorDied = function(handler, actorId)
+            return controller:OnActorDied(actorId)
+        end,
+        --- Receives TurnStarted addressed to the player entity.
+        -- @param handler table: handler table (unused)
+        -- @param actorId number: actor id starting its turn
+        -- @param turnNumber number: round number
+        -- @param isPlayerTurn boolean: true at the start of a player phase
+        -- @return nil
+        TurnStarted = function(handler, actorId, turnNumber, isPlayerTurn)
+            return controller:OnTurnStarted(actorId, turnNumber, isPlayerTurn)
+        end,
+        --- Receives ActionRejected addressed to the player entity.
+        -- @param handler table: handler table (unused)
+        -- @param reason string: rejection reason from the simulation
+        -- @return nil
+        ActionRejected = function(handler, reason)
+            return controller:OnActionRejected(reason)
+        end,
+        --- Receives ActorRegistered for spawned NPCs on the player entity.
+        -- @param handler table: handler table (unused)
+        -- @param actorId number: NPC actor id
+        -- @param entity EntityId: NPC root entity id
+        -- @param isEnemy boolean: true for enemy NPCs
+        -- @param col number: NPC column
+        -- @param row number: NPC row
+        -- @return nil
+        ActorRegistered = function(handler, actorId, entity, isEnemy, col, row)
+            return controller:OnActorRegistered(actorId, entity, isEnemy, col, row)
+        end,
+    }
+    self.actorEventsHandler = ActorEvents.Connect(self.actorEventsHandlerTable, self.entityId)
+end
+
+--- Sends one PlayerEvents method addressed to GameDirectorEntity.
+-- Checks bus and method existence first; warns once per missing method.
+-- @param methodName string: method name in PlayerEvents
+-- @param ... any: arguments matching the PlayerEvents method signature
+-- @return boolean: true when the event was sent
+function PlayerController:SendPlayerEvent(methodName, ...)
+    if not self.directorMode or self.gameDirectorEntity == nil
+        or not self.gameDirectorEntity:IsValid() then
+        return false
+    end
+    if PlayerEvents == nil or PlayerEvents.Event == nil or PlayerEvents.Event[methodName] == nil then
+        self:WarnOnce("PlayerEvents." .. methodName,
+            "PlayerController: PlayerEvents." .. methodName .. " is missing; check PlayerEvents.scriptevents")
+        return false
+    end
+    PlayerEvents.Event[methodName](self.gameDirectorEntity, ...)
+    return true
 end
 
 --- Snaps the player to the walkable tile nearest to its position in the level.
@@ -187,6 +438,7 @@ function PlayerController:ConnectInput()
         --- Travels through the exit under the player, if any.
         -- @param listener table: this listener (unused)
         -- @param value number: input value (unused)
+        -- @return nil
         OnPressed = function(listener, value)
             controller:TryEnterMap()
         end,
@@ -197,6 +449,7 @@ function PlayerController:ConnectInput()
             --- One step per key press; holding the key does not repeat.
             -- @param listener table: this listener (unused)
             -- @param value number: input value (unused)
+            -- @return nil
             OnPressed = function(listener, value)
                 controller:TryStep(direction)
             end,
@@ -207,6 +460,7 @@ function PlayerController:ConnectInput()
         --- Caches the new axis value.
         -- @param listener table: this listener (unused)
         -- @param value number: axis value
+        -- @return nil
         local function update(listener, value)
             controller:SetStickAxis(field, value)
         end
@@ -217,11 +471,62 @@ function PlayerController:ConnectInput()
             --- Clears the axis when it goes back inside the binding dead zone.
             -- @param listener table: this listener (unused)
             -- @param value number: input value (unused)
+            -- @return nil
             OnReleased = function(listener, value)
                 controller:SetStickAxis(field, 0.0)
             end,
         })
     end
+
+    connect("ToggleSelector", {
+        --- Cycles the selected living enemy target (purely local selection).
+        -- @param listener table: this listener (unused)
+        -- @param value number: input value (unused)
+        -- @return nil
+        OnPressed = function(listener, value)
+            controller:ToggleTargetSelector()
+        end,
+    })
+
+    connect("Attack", {
+        --- Requests a basic attack on the selected living enemy target.
+        -- @param listener table: this listener (unused)
+        -- @param value number: input value (unused)
+        -- @return nil
+        OnPressed = function(listener, value)
+            controller:BasicAttack(nil)
+        end,
+    })
+
+    connect("NextAbility", {
+        --- Selects the next ability in the hotbar (purely local selection).
+        -- @param listener table: this listener (unused)
+        -- @param value number: input value (unused)
+        -- @return nil
+        OnPressed = function(listener, value)
+            controller:NextAbility()
+        end,
+    })
+
+    connect("CastAbility", {
+        --- Requests casting the currently selected ability.
+        -- @param listener table: this listener (unused)
+        -- @param value number: input value (unused)
+        -- @return nil
+        OnPressed = function(listener, value)
+            controller:CastAbility()
+        end,
+    })
+
+    connect("EndTurn", {
+        --- Requests ending the player's turn.
+        -- @param listener table: this listener (unused)
+        -- @param value number: input value (unused)
+        -- @return nil
+        OnPressed = function(listener, value)
+            controller:EndTurn()
+        end,
+    })
 end
 
 --- Stores one stick axis and re-arms the stick when it is centered.
@@ -238,12 +543,43 @@ function PlayerController:SetStickAxis(field, value)
     self:RefreshTick()
 end
 
---- Starts a step towards an adjacent tile, if the player is idle and may enter it.
+--- Starts the visual step interpolation towards targetCell (rotation + walk flag).
+-- @param targetCell table: destination map cell with col, row and elevation
+function PlayerController:StartVisualStep(targetCell)
+    local fromX, fromY, fromZ = standingPosition(self.cell)
+    local toX, toY, toZ = standingPosition(targetCell)
+
+    -- Face the destination: Z rotation that brings local +Y onto the step vector.
+    local yaw = atan2(fromX - toX, toY - fromY) + self.modelYawOffset
+    TransformBus.Event.SetWorldRotation(self.entityId, Vector3(0.0, 0.0, yaw))
+
+    self.step = {
+        target = targetCell,
+        fromX = fromX, fromY = fromY, fromZ = fromZ,
+        toX = toX, toY = toY, toZ = toZ,
+        elapsed = 0.0,
+    }
+    self:SetWalking(true)
+    self:RefreshTick()
+end
+
+--- Requests a step in a direction: via GameDirector in bus mode, or locally in fallback.
+-- In director mode awaitingMove is set BEFORE emitting MoveRequest so synchronous
+-- replies from GameDirector (ActionRejected or ActorStepped) are not overwritten.
 -- @param direction string: "NWest", "North", "NEast", "SWest", "South" or "SEast"
--- @return boolean: true when the step started
+-- @return boolean: true when the step started (or request was sent)
 function PlayerController:TryStep(direction)
-    if self.step ~= nil or self.cell == nil then
+    if self.step ~= nil or self.awaitingMove or self.isDead or self.cell == nil then
         return false
+    end
+
+    if self.directorMode then
+        self.awaitingMove = true
+        local sent = self:SendPlayerEvent("MoveRequest", direction)
+        if not sent then
+            self.awaitingMove = false
+        end
+        return sent
     end
 
     local target = HexMovement.ValidateStep(self.map, self.cell.col, self.cell.row, direction)
@@ -251,34 +587,22 @@ function PlayerController:TryStep(direction)
         return false
     end
 
-    local fromX, fromY, fromZ = standingPosition(self.cell)
-    local toX, toY, toZ = standingPosition(target)
-
-    -- Face the destination: Z rotation that brings local +Y onto the step vector.
-    local yaw = atan2(fromX - toX, toY - fromY) + self.modelYawOffset
-    TransformBus.Event.SetWorldRotation(self.entityId, Vector3(0.0, 0.0, yaw))
-
-    self.step = {
-        target = target,
-        fromX = fromX, fromY = fromY, fromZ = fromZ,
-        toX = toX, toY = toY, toZ = toZ,
-        elapsed = 0.0,
-    }
-    self:SetWalking(true)
-    self:RefreshTick()
+    self:StartVisualStep(target)
     return true
 end
 
 --- Travels to the neighbor map if the player is idle on an exit tile.
 -- The map spawner rebuilds the visible map and this component rebuilds its
--- private copy of the same map.
+-- private copy of the same map. In director mode, notifies GameDirector with
+-- MapEntered once MapEvents.LoadMap has succeeded.
 -- @return boolean: true when the map changed
 function PlayerController:TryEnterMap()
-    if self.step ~= nil or self.cell == nil or self.cell.exit == nil then
+    if self.step ~= nil or self.awaitingMove or self.isDead
+        or self.cell == nil or self.cell.exit == nil then
         return false
     end
 
-    if MapEvents == nil or MapEvents.Broadcast.LoadMap == nil then
+    if MapEvents == nil or MapEvents.Broadcast == nil or MapEvents.Broadcast.LoadMap == nil then
         Debug.Error(false, "PlayerController: MapEvents.LoadMap is not available; check MapEvents.scriptevents and MapEventsAsset")
         return false
     end
@@ -291,8 +615,14 @@ function PlayerController:TryEnterMap()
     end
 
     self.map = RectMapGenerator.Generate(MapConfig, Decorations, mapX, mapY)
+    self.mapX = mapX
+    self.mapY = mapY
     local col, row = RectMapGenerator.ArrivalPosition(self.map, exit)
     self:PlaceOnCell(col, row)
+
+    if self.directorMode and self.cell ~= nil then
+        self:SendPlayerEvent("MapEntered", mapX, mapY, self.cell.col, self.cell.row)
+    end
     return true
 end
 
@@ -315,6 +645,7 @@ function PlayerController:AdvanceStep(dt)
     if t >= 1.0 then
         self.cell = step.target
         self.step = nil
+        self.awaitingMove = false
         self:SetWalking(false)
     end
 end
@@ -322,7 +653,9 @@ end
 --- Sets the walk parameter of the model's AnimGraph.
 -- @param walking boolean: true to walk, false to return to idle
 function PlayerController:SetWalking(walking)
-    if self.modelEntity ~= nil then
+    if self.modelEntity ~= nil and AnimGraphComponentRequestBus ~= nil
+        and AnimGraphComponentRequestBus.Event ~= nil
+        and AnimGraphComponentRequestBus.Event.SetNamedParameterBool ~= nil then
         AnimGraphComponentRequestBus.Event.SetNamedParameterBool(self.modelEntity, MOVE_PARAMETER, walking)
     end
 end
@@ -360,6 +693,364 @@ function PlayerController:OnTick(dt, time)
     end
 
     self:RefreshTick()
+end
+
+--- Resets enemy target caches (called on player BindActor, before ActorRegistered list).
+function PlayerController:ResetEnemyTracking()
+    self.enemyCells = {}
+    self.enemyEntities = {}
+    self.enemyAlive = {}
+    self.enemyOrder = {}
+    self.selectedTargetIndex = 1
+end
+
+--- Returns true when a turn-consuming combat command can be sent right now.
+-- @return boolean: true when idle, alive, in director mode and on a cell
+function PlayerController:CanSendCombatCommand()
+    return self.directorMode == true and not self.isDead and not self.awaitingMove
+        and self.step == nil and self.cell ~= nil
+end
+
+--- ActorEvents handler: binds the player actor and snaps its map position.
+-- @param actorId number: player actor id
+-- @param isPlayer boolean: true for the player
+-- @param col number: player column
+-- @param row number: player row
+-- @param mapX number: world map column
+-- @param mapY number: world map row
+function PlayerController:OnBindActor(actorId, isPlayer, col, row, mapX, mapY)
+    if not isPlayer and (self.actorId == nil or actorId ~= self.actorId) then
+        return
+    end
+
+    self.actorId = actorId
+    self.mapX = mapX or 0
+    self.mapY = mapY or 0
+    self.map = RectMapGenerator.Generate(MapConfig, Decorations, self.mapX, self.mapY)
+
+    if self.step ~= nil then
+        self.step = nil
+        self:SetWalking(false)
+    end
+    self.awaitingMove = false
+    self.isDead = false
+    self:PlaceOnCell(col or 0, row or 0)
+    self:RefreshTick()
+    self:ResetEnemyTracking()
+end
+
+--- ActorEvents handler: handles the player's own step confirmation or caches NPC positions.
+-- @param actorId number: actor that moved
+-- @param col number: destination column
+-- @param row number: destination row
+function PlayerController:OnActorStepped(actorId, col, row)
+    if self.actorId ~= nil and actorId == self.actorId then
+        self.awaitingMove = false
+        if self.map == nil then
+            return
+        end
+        local targetCell = RectMapGenerator.GetCell(self.map, col, row)
+        if targetCell == nil then
+            targetCell = HexMovement.FindStartCell(self.map, col, row)
+        end
+        if targetCell == nil then
+            return
+        end
+        if self.cell == nil then
+            self.cell = targetCell
+        else
+            self:StartVisualStep(targetCell)
+        end
+        return
+    end
+
+    local pos = self.enemyCells[actorId]
+    if pos ~= nil then
+        pos.col = col
+        pos.row = row
+    else
+        self.enemyCells[actorId] = { col = col, row = row }
+    end
+end
+
+--- ActorEvents handler: stores the latest player stats snapshot.
+-- @param actorId number: actor id the stats belong to
+-- @param hp number: current health points
+-- @param maxHp number: maximum health points
+-- @param energy number: current energy
+-- @param maxEnergy number: maximum energy
+-- @param level number: character level
+-- @param xp number: accumulated experience
+-- @param attributePoints number: unspent attribute points
+-- @param abilityPoints number: unspent ability points
+function PlayerController:OnActorStats(actorId, hp, maxHp, energy, maxEnergy, level, xp, attributePoints, abilityPoints)
+    if self.actorId ~= nil and actorId ~= self.actorId then
+        return
+    end
+    self.playerStats = {
+        hp = hp,
+        maxHp = maxHp,
+        energy = energy,
+        maxEnergy = maxEnergy,
+        level = level,
+        xp = xp,
+        attributePoints = attributePoints,
+        abilityPoints = abilityPoints,
+    }
+end
+
+--- ActorEvents handler: records damage and mirrors player HP into playerStats.
+-- @param actorId number: damaged actor id
+-- @param amount number: HP lost
+-- @param hpLeft number: HP remaining
+-- @param damageType string: damage type id
+function PlayerController:OnActorDamaged(actorId, amount, hpLeft, damageType)
+    self.lastDamage = { actorId = actorId, amount = amount, hpLeft = hpLeft, damageType = damageType }
+    if self.actorId ~= nil and actorId == self.actorId and self.playerStats ~= nil then
+        self.playerStats.hp = hpLeft
+    end
+end
+
+--- ActorEvents handler: marks the player dead (clearing awaitingMove) or drops a dead NPC from targets.
+-- @param actorId number: dead actor id
+function PlayerController:OnActorDied(actorId)
+    if self.actorId ~= nil and actorId == self.actorId then
+        self.isDead = true
+        self.awaitingMove = false
+        return
+    end
+
+    self.enemyAlive[actorId] = false
+    self.enemyEntities[actorId] = nil
+    self.enemyCells[actorId] = nil
+    for index = 1, #self.enemyOrder do
+        if self.enemyOrder[index] == actorId then
+            table.remove(self.enemyOrder, index)
+            break
+        end
+    end
+    if self.selectedTargetIndex > #self.enemyOrder then
+        self.selectedTargetIndex = math.max(1, #self.enemyOrder)
+    end
+end
+
+--- ActorEvents handler: tracks phase and turn number; re-arms actions on player turns.
+-- @param actorId number: actor starting its turn
+-- @param turnNumber number: round number
+-- @param isPlayerTurn boolean: true when the player's turn starts
+function PlayerController:OnTurnStarted(actorId, turnNumber, isPlayerTurn)
+    self.turnNumber = turnNumber
+    self.isPlayerTurn = isPlayerTurn
+    if isPlayerTurn then
+        self.awaitingMove = false
+        self.isDead = false
+    end
+end
+
+--- ActorEvents handler: clears awaitingMove on any rejected action and stores the reason.
+-- @param reason string: rejection reason
+function PlayerController:OnActionRejected(reason)
+    self.awaitingMove = false
+    self.lastRejectionReason = reason
+end
+
+--- ActorEvents handler: registers an NPC entity and keeps enemyOrder sorted ascending by actorId.
+-- Idempotent: repeated registrations update entity/cell without duplicating enemyOrder.
+-- @param actorId number: NPC actor id
+-- @param entity EntityId: NPC root entity id
+-- @param isEnemy boolean: true for enemy NPCs
+-- @param col number: NPC column
+-- @param row number: NPC row
+function PlayerController:OnActorRegistered(actorId, entity, isEnemy, col, row)
+    if type(actorId) ~= "number" or isEnemy == false then
+        return
+    end
+
+    if self.enemyAlive[actorId] ~= true then
+        local insertIndex = #self.enemyOrder + 1
+        for index = 1, #self.enemyOrder do
+            if self.enemyOrder[index] > actorId then
+                insertIndex = index
+                break
+            end
+        end
+        table.insert(self.enemyOrder, insertIndex, actorId)
+        self.enemyAlive[actorId] = true
+    end
+
+    self.enemyEntities[actorId] = entity
+    local pos = self.enemyCells[actorId]
+    if pos ~= nil then
+        pos.col = col
+        pos.row = row
+    else
+        self.enemyCells[actorId] = { col = col, row = row }
+    end
+end
+
+--- Cycles the selected enemy target among living registered enemies.
+-- @return boolean: true when at least one living enemy target exists
+function PlayerController:ToggleTargetSelector()
+    local count = self.enemyOrder ~= nil and #self.enemyOrder or 0
+    if count == 0 then
+        self.selectedTargetIndex = 0
+        return false
+    end
+    if self.selectedTargetIndex < 1 or self.selectedTargetIndex >= count then
+        self.selectedTargetIndex = 1
+    else
+        self.selectedTargetIndex = self.selectedTargetIndex + 1
+    end
+    return true
+end
+
+--- Returns the currently selected living enemy actor id, or nil if none exist.
+-- @return number or nil: selected actor id
+function PlayerController:GetSelectedTargetActorId()
+    local count = self.enemyOrder ~= nil and #self.enemyOrder or 0
+    if count == 0 then
+        return nil
+    end
+    if self.selectedTargetIndex < 1 then
+        self.selectedTargetIndex = 1
+    elseif self.selectedTargetIndex > count then
+        self.selectedTargetIndex = count
+    end
+    return self.enemyOrder[self.selectedTargetIndex]
+end
+
+--- Returns the currently selected living enemy EntityId, or nil.
+-- @return EntityId or nil: selected enemy entity
+function PlayerController:GetSelectedTargetEntity()
+    local actorId = self:GetSelectedTargetActorId()
+    if actorId == nil then
+        return nil
+    end
+    return self.enemyEntities[actorId]
+end
+
+--- Computes the target grid cell for location-targeted abilities.
+-- Uses the selected enemy's cell when available; otherwise the first walkable neighbor.
+-- @return number, number: target col and row (nil if player cell is missing)
+function PlayerController:GetSelectedTargetCell()
+    local actorId = self:GetSelectedTargetActorId()
+    if actorId ~= nil and self.enemyCells[actorId] ~= nil then
+        local pos = self.enemyCells[actorId]
+        return pos.col, pos.row
+    end
+    if self.cell == nil then
+        return nil, nil
+    end
+    for _, direction in ipairs(DIRECTION_EVENTS) do
+        local cell = HexMovement.ValidateStep(self.map, self.cell.col, self.cell.row, direction)
+        if cell ~= nil then
+            return cell.col, cell.row
+        end
+    end
+    return self.cell.col, self.cell.row
+end
+
+--- Requests a basic attack on targetEntity (or the selected enemy when omitted).
+-- @param targetEntity EntityId or nil: optional explicit target entity
+-- @return boolean: true when the request was sent
+function PlayerController:BasicAttack(targetEntity)
+    if not self:CanSendCombatCommand() then
+        return false
+    end
+    local entity = targetEntity or self:GetSelectedTargetEntity()
+    if entity == nil or not entity:IsValid() then
+        return false
+    end
+    return self:SendPlayerEvent("BasicAttackRequest", entity)
+end
+
+--- Cycles the selected ability index in the hotbar (wraps around; purely local).
+-- @return boolean: true when the hotbar is non-empty
+function PlayerController:NextAbility()
+    local count = self.abilityBar ~= nil and #self.abilityBar or 0
+    if count == 0 then
+        self.selectedAbilityIndex = 0
+        return false
+    end
+    if self.selectedAbilityIndex < 1 or self.selectedAbilityIndex >= count then
+        self.selectedAbilityIndex = 1
+    else
+        self.selectedAbilityIndex = self.selectedAbilityIndex + 1
+    end
+    return true
+end
+
+--- Returns the ability id currently selected in the hotbar, or nil.
+-- @return string or nil: ability id
+function PlayerController:GetSelectedAbilityId()
+    if self.abilityBar == nil or self.selectedAbilityIndex < 1 or self.selectedAbilityIndex > #self.abilityBar then
+        return nil
+    end
+    return self.abilityBar[self.selectedAbilityIndex]
+end
+
+--- Requests casting the currently selected ability according to its targetType.
+-- "self" -> AbilityOnActorRequest on self.entityId; "target" -> AbilityOnActorRequest on
+-- the selected enemy entity; "location" -> AbilityOnCellRequest on the target cell.
+-- @return boolean: true when the request was sent
+function PlayerController:CastAbility()
+    if not self:CanSendCombatCommand() then
+        return false
+    end
+    local abilityId = self:GetSelectedAbilityId()
+    if abilityId == nil then
+        return false
+    end
+    local def = Abilities[abilityId]
+    if def == nil then
+        return false
+    end
+
+    local targetType = def.targetType
+    if targetType == "self" then
+        return self:SendPlayerEvent("AbilityOnActorRequest", abilityId, self.entityId)
+    elseif targetType == "target" then
+        local targetEntity = self:GetSelectedTargetEntity()
+        if targetEntity == nil or not targetEntity:IsValid() then
+            return false
+        end
+        return self:SendPlayerEvent("AbilityOnActorRequest", abilityId, targetEntity)
+    end
+
+    local col, row = self:GetSelectedTargetCell()
+    if col == nil or row == nil then
+        return false
+    end
+    return self:SendPlayerEvent("AbilityOnCellRequest", abilityId, col, row)
+end
+
+--- Requests ending the player's turn.
+-- @return boolean: true when the request was sent
+function PlayerController:EndTurn()
+    if not self:CanSendCombatCommand() then
+        return false
+    end
+    return self:SendPlayerEvent("EndTurnRequest")
+end
+
+--- Requests spending one attribute point on a lowercase attribute key (free action).
+-- @param attributeKey string: "strength", "dexterity", "intelligence" or "constitution"
+-- @return boolean: true when the request was sent
+function PlayerController:SpendAttribute(attributeKey)
+    if not self.directorMode or self.isDead then
+        return false
+    end
+    return self:SendPlayerEvent("SpendAttributeRequest", attributeKey)
+end
+
+--- Requests spending ability points to unlock or improve an ability (free action).
+-- @param abilityId string: ability id from the player's class
+-- @return boolean: true when the request was sent
+function PlayerController:SpendAbility(abilityId)
+    if not self.directorMode or self.isDead then
+        return false
+    end
+    return self:SendPlayerEvent("SpendAbilityRequest", abilityId)
 end
 
 return PlayerController
