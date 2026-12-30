@@ -92,10 +92,11 @@ local Classes = {
         startingAbilities = { -- Abilities starting at level 1 (tunable placement)
             "firearms",    -- Firearms proficiency starts learned
             "heavy_armor", -- Cuirass protection training starts learned
+            "burst",    -- Burst: fires 3 bullets at once
+            "light_armor",      -- Light armor: improves clothes and leather protection
         },
         unlockableAbilities = { -- Advanced abilities unlocked with ability points (tunable placement)
-            "bayonet",  -- Bayonet: close quarter attack causing bleeding
-            "burst",    -- Burst: fires 3 bullets at once
+            "bayonet",  -- Bayonet: close quarter attack causing bleeding            
             "headshot", -- Headshot: causes 2x damage
         },
     },
@@ -122,11 +123,12 @@ local Classes = {
         startingAbilities = { -- Abilities starting at level 1 (tunable placement)
             "fireball", -- Signature offensive spell available from the start
             "wands",    -- Wand damage proficiency starts learned
+            "light_armor",      -- Light armor: improves clothes and leather protection
         },
         unlockableAbilities = { -- Advanced abilities unlocked with ability points (tunable placement)
             "arcane_shield",    -- Arcane shield: sustained magic barrier
             "red_ring_of_death",-- Red ring of death: high-level destructive spell
-            "light_armor",      -- Light armor: improves clothes and leather protection
+            
         },
     },
 
@@ -152,13 +154,14 @@ local Classes = {
         startingAbilities = { -- Abilities starting at level 1 (tunable placement)
             "meditative_punch",      -- Signature melee strike starts learned
             "close_quarter_combat",  -- Bare-hand damage passive starts learned
+            "light_armor",    -- Light armor: improves clothes and leather protection
         },
         unlockableAbilities = { -- Advanced abilities unlocked with ability points (tunable placement)
             "energetic_aura", -- Energetic aura: damages surrounding enemies, radius grows every 5 levels
             "project_energy", -- Project energy: strikes beyond melee range (2 tiles)
             "iron_skin",      -- Iron skin: passive, all resistances except mental
             "balanced_mind",  -- Balanced mind: resists mental attacks
-            "light_armor",    -- Light armor: improves clothes and leather protection
+            
         },
     },
 
@@ -183,11 +186,12 @@ local Classes = {
         },
         startingAbilities = { -- Abilities starting at level 1 (tunable placement)
             "versatile_blessing", -- Versatile blessing: passive resistance boost starts learned
-            "hammer_of_god",      -- Hammer of God: passive +5% damage per level starts learned
-        },
-        unlockableAbilities = { -- Abilities unlocked with ability points (tunable placement)
             "light_armor", -- Light armor: improves clothes and leather protection
             "wands",       -- Wands: improves wand damage
+        },
+        unlockableAbilities = { -- Abilities unlocked with ability points (tunable placement)
+            
+            "hammer_of_god",      -- Hammer of God: passive +5% damage per level starts learned
         },
     },
 
@@ -213,11 +217,12 @@ local Classes = {
         startingAbilities = { -- Abilities starting at level 1 (tunable placement)
             "magic_arrow", -- Magic arrow: ranged damage spell starts learned
             "wands",       -- Wand damage proficiency starts learned
+            "light_armor",     -- Light armor: improves clothes and leather protection
         },
         unlockableAbilities = { -- Advanced abilities unlocked with ability points (tunable placement)
             "color_explosion", -- Color explosion: blinds target for 2 turns
             "paralize",        -- Paralize: target can't act for 3 turns
-            "light_armor",     -- Light armor: improves clothes and leather protection
+            
         },
     },
 }

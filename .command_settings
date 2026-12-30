@@ -2,3 +2,7 @@
 option.build.assets = True
 seedlist.paths = AssetBundling/SeedLists/*.seed
 archive.output.format = zip
+default.level.names = Game;start
+option.build.unified.launcher = False
+option.build.server.launcher = False
+

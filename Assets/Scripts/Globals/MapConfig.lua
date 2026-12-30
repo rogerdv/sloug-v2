@@ -9,8 +9,8 @@ local MapConfig = {
 
     -- Generation
     -- 30 columns by 26 rows cover a square area (about 18 x 18 m)
-    MAP_WIDTH = 30,       -- columns (X)
-    MAP_HEIGHT = 26,      -- rows (Y)
+    MAP_WIDTH = 50,       -- columns (X)
+    MAP_HEIGHT = 50,      -- rows (Y)
     MAP_SEED = 12345,     -- world seed, one per game: every map derives from it
 
     WATER_REGIONS = 7,
