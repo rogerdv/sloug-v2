@@ -1,0 +1,159 @@
+{
+    "ContainerEntity": {
+        "Id": "ContainerEntity",
+        "Name": "Player_Soldier",
+        "Components": {
+            "EditorDisabledCompositionComponent": {
+                "$type": "EditorDisabledCompositionComponent",
+                "Id": 2400000000000000001
+            },
+            "EditorEntityIconComponent": {
+                "$type": "EditorEntityIconComponent",
+                "Id": 2400000000000000002
+            },
+            "EditorEntitySortComponent": {
+                "$type": "EditorEntitySortComponent",
+                "Id": 2400000000000000003,
+                "Child Entity Order": [
+                    "Entity_[2400000000001]"
+                ]
+            },
+            "EditorInspectorComponent": {
+                "$type": "EditorInspectorComponent",
+                "Id": 2400000000000000004
+            },
+            "EditorLockComponent": {
+                "$type": "EditorLockComponent",
+                "Id": 2400000000000000005
+            },
+            "EditorOnlyEntityComponent": {
+                "$type": "EditorOnlyEntityComponent",
+                "Id": 2400000000000000006
+            },
+            "EditorPendingCompositionComponent": {
+                "$type": "EditorPendingCompositionComponent",
+                "Id": 2400000000000000007
+            },
+            "EditorPrefabComponent": {
+                "$type": "EditorPrefabComponent",
+                "Id": 2400000000000000009
+            },
+            "EditorVisibilityComponent": {
+                "$type": "EditorVisibilityComponent",
+                "Id": 2400000000000000008
+            },
+            "TransformComponent": {
+                "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                "Id": 2400000000000000010,
+                "Parent Entity": ""
+            }
+        }
+    },
+    "Entities": {
+        "Entity_[2400000000001]": {
+            "Id": "Entity_[2400000000001]",
+            "Name": "Player_Soldier",
+            "Components": {
+                "EditorActorComponent": {
+                    "$type": "EditorActorComponent",
+                    "Id": 2400000000000000100,
+                    "ActorAsset": {
+                        "assetId": {
+                            "guid": "{709CF89B-1FF5-50BD-BA8C-091D99D86F68}",
+                            "subId": 4058662927
+                        },
+                        "loadBehavior": "QueueLoad",
+                        "assetHint": "assets/models/characters/soldier/soldier-rig.actor"
+                    },
+                    "AttachmentTarget": ""
+                },
+                "EditorAnimGraphComponent": {
+                    "$type": "EditorAnimGraphComponent",
+                    "Id": 2400000000000000101,
+                    "AnimGraphAsset": {
+                        "assetId": {
+                            "guid": "{2AA144AE-F194-5CEF-87D8-4F5DD610A8A0}"
+                        },
+                        "assetHint": "assets/models/characters/soldier/soldieranim.animgraph"
+                    },
+                    "MotionSetAsset": {
+                        "assetId": {
+                            "guid": "{C3D0FFD7-0CC3-55EB-A697-8E55617FEDB1}"
+                        },
+                        "assetHint": "assets/models/characters/soldier/soldiermotions.motionset"
+                    },
+                    "ActiveMotionSetName": "SoldierMotions",
+                    "ParameterDefaults": {
+                        "Parameters": [
+                            {
+                                "$type": "AzFramework::ScriptPropertyBoolean",
+                                "id": 4013832056,
+                                "name": "Move"
+                            }
+                        ]
+                    }
+                },
+                "EditorDisabledCompositionComponent": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 2400000000000000102
+                },
+                "EditorEntityIconComponent": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 2400000000000000103
+                },
+                "EditorEntitySortComponent": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 2400000000000000104
+                },
+                "EditorInspectorComponent": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 2400000000000000105
+                },
+                "EditorLockComponent": {
+                    "$type": "EditorLockComponent",
+                    "Id": 2400000000000000106
+                },
+                "EditorMaterialComponent": {
+                    "$type": "EditorMaterialComponent",
+                    "Id": 2400000000000000107,
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {
+                                        "materialSlotStableId": 4120846353
+                                    },
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{CD5B5A86-2AF9-574B-8B37-32D56FB429FC}"
+                                            },
+                                            "assetHint": "assets/models/characters/soldier/soldier-rig_material_0.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "EditorOnlyEntityComponent": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 2400000000000000108
+                },
+                "EditorPendingCompositionComponent": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 2400000000000000109
+                },
+                "EditorVisibilityComponent": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 2400000000000000110
+                },
+                "TransformComponent": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 2400000000000000199,
+                    "Parent Entity": "ContainerEntity"
+                }
+            }
+        }
+    }
+}

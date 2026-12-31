@@ -1,0 +1,3 @@
+Each class has a set of abilities
+An ability can be passive (affects something, like protection, regeneration, or attack damage), sustained (like a magic barrier), or active, like a spell casted on a target or location.
+Each level improves the ability effect in a little percent, thus allowing support for large number of player levels (above 150)

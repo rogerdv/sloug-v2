@@ -1,0 +1,159 @@
+{
+    "ContainerEntity": {
+        "Id": "ContainerEntity",
+        "Name": "Player_Mage",
+        "Components": {
+            "EditorDisabledCompositionComponent": {
+                "$type": "EditorDisabledCompositionComponent",
+                "Id": 2300000000000000001
+            },
+            "EditorEntityIconComponent": {
+                "$type": "EditorEntityIconComponent",
+                "Id": 2300000000000000002
+            },
+            "EditorEntitySortComponent": {
+                "$type": "EditorEntitySortComponent",
+                "Id": 2300000000000000003,
+                "Child Entity Order": [
+                    "Entity_[2300000000001]"
+                ]
+            },
+            "EditorInspectorComponent": {
+                "$type": "EditorInspectorComponent",
+                "Id": 2300000000000000004
+            },
+            "EditorLockComponent": {
+                "$type": "EditorLockComponent",
+                "Id": 2300000000000000005
+            },
+            "EditorOnlyEntityComponent": {
+                "$type": "EditorOnlyEntityComponent",
+                "Id": 2300000000000000006
+            },
+            "EditorPendingCompositionComponent": {
+                "$type": "EditorPendingCompositionComponent",
+                "Id": 2300000000000000007
+            },
+            "EditorPrefabComponent": {
+                "$type": "EditorPrefabComponent",
+                "Id": 2300000000000000009
+            },
+            "EditorVisibilityComponent": {
+                "$type": "EditorVisibilityComponent",
+                "Id": 2300000000000000008
+            },
+            "TransformComponent": {
+                "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                "Id": 2300000000000000010,
+                "Parent Entity": ""
+            }
+        }
+    },
+    "Entities": {
+        "Entity_[2300000000001]": {
+            "Id": "Entity_[2300000000001]",
+            "Name": "Player_Mage",
+            "Components": {
+                "EditorActorComponent": {
+                    "$type": "EditorActorComponent",
+                    "Id": 2300000000000000100,
+                    "ActorAsset": {
+                        "assetId": {
+                            "guid": "{9939E7DF-1C36-5DD4-8C72-25BAD2942AB9}",
+                            "subId": 3760364100
+                        },
+                        "loadBehavior": "QueueLoad",
+                        "assetHint": "assets/models/characters/mage/mage-rig.actor"
+                    },
+                    "AttachmentTarget": ""
+                },
+                "EditorAnimGraphComponent": {
+                    "$type": "EditorAnimGraphComponent",
+                    "Id": 2300000000000000101,
+                    "AnimGraphAsset": {
+                        "assetId": {
+                            "guid": "{E7D4C58C-AF3F-5CCF-8921-2D4DEA74FF2C}"
+                        },
+                        "assetHint": "assets/models/characters/mage/mageanim.animgraph"
+                    },
+                    "MotionSetAsset": {
+                        "assetId": {
+                            "guid": "{63A1BBC0-4A25-5E6E-BACA-C39AF26F69A0}"
+                        },
+                        "assetHint": "assets/models/characters/mage/magemotions.motionset"
+                    },
+                    "ActiveMotionSetName": "MageMotions",
+                    "ParameterDefaults": {
+                        "Parameters": [
+                            {
+                                "$type": "AzFramework::ScriptPropertyBoolean",
+                                "id": 4013832056,
+                                "name": "Move"
+                            }
+                        ]
+                    }
+                },
+                "EditorDisabledCompositionComponent": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 2300000000000000102
+                },
+                "EditorEntityIconComponent": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 2300000000000000103
+                },
+                "EditorEntitySortComponent": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 2300000000000000104
+                },
+                "EditorInspectorComponent": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 2300000000000000105
+                },
+                "EditorLockComponent": {
+                    "$type": "EditorLockComponent",
+                    "Id": 2300000000000000106
+                },
+                "EditorMaterialComponent": {
+                    "$type": "EditorMaterialComponent",
+                    "Id": 2300000000000000107,
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {
+                                        "materialSlotStableId": 4120846353
+                                    },
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{69E0C17A-8D62-5BB4-ADDF-249DB09FDCE9}"
+                                            },
+                                            "assetHint": "assets/models/characters/mage/mage-rig_material_0.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "EditorOnlyEntityComponent": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 2300000000000000108
+                },
+                "EditorPendingCompositionComponent": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 2300000000000000109
+                },
+                "EditorVisibilityComponent": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 2300000000000000110
+                },
+                "TransformComponent": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 2300000000000000199,
+                    "Parent Entity": "ContainerEntity"
+                }
+            }
+        }
+    }
+}

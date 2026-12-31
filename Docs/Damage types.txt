@@ -1,0 +1,11 @@
+Items and abilities can cause this damage types:
+
+Physical
+Fire
+Ice
+Lightning
+Magic
+Divine
+Nil
+Poison
+Acid

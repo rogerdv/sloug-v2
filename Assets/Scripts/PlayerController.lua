@@ -24,8 +24,10 @@
 -- also notifies GameDirector with PlayerEvents.MapEntered.
 
 local MapConfig = require("Assets.Scripts.Globals.MapConfig")
+local SpawnableAsset = require("Assets.Scripts.Globals.SpawnableAsset")
 local Decorations = require("Assets.Scripts.data.Decorations")
 local Abilities = require("Assets.Scripts.data.Abilities")
+local Classes = require("Assets.Scripts.data.Classes")
 local RectMapGenerator = require("Assets.Scripts.sim.RectMapGenerator")
 local GridCoordinates = require("Assets.Scripts.Utils.GridCoordinates")
 local HexMovement = require("Assets.Scripts.sim.HexMovement")
@@ -63,7 +65,7 @@ local PlayerController = {
         },
         ClassId = {
             default = "mage",
-            description = "Player class id from data/Classes.lua, used to build the default ability hotbar",
+            description = "Player class id from data/Classes.lua, used to build the default ability hotbar and to pick the class visual prefab (Classes[classId].prefab)",
         },
         GameDirectorEntity = {
             default = EntityId(),
@@ -123,6 +125,16 @@ local function trim(text)
     return (string.gsub(text, "^%s+", ""):gsub("%s+$", ""))
 end
 
+--- Checks whether a value is a valid O3DE EntityId.
+-- @param entity EntityId or nil: candidate entity id
+-- @return boolean: true when non-nil and IsValid() is true
+local function isValidEntity(entity)
+    if entity == nil then
+        return false
+    end
+    return entity:IsValid()
+end
+
 --- Builds the hotbar array: explicit CSV list if non-empty, else active/sustained class abilities.
 -- @param classId string: player class id from data/Classes.lua
 -- @param csv string or nil: comma-separated ability ids from AbilityHotbar property
@@ -162,11 +174,19 @@ function PlayerController:OnActivate()
         hysteresisDeg = self.Properties.JoystickHysteresisDeg,
     }
 
+    self.active = true
     self.modelEntity = self.Properties.ModelEntity
+    self.defaultModelEntity = self.modelEntity
     if self.modelEntity == nil or not self.modelEntity:IsValid() then
         Debug.Warning(false, "PlayerController: ModelEntity is missing; the walk animation will not play")
         self.modelEntity = nil
+        self.defaultModelEntity = nil
     end
+    self.visualMediator = nil
+    self.visualTicket = nil
+    self.visualTicketId = nil
+    self.visualSpawnHandler = nil
+    self.visualSpawnListener = nil
 
     self.classId = self.Properties.ClassId
     if type(self.classId) ~= "string" or self.classId == "" then
@@ -177,6 +197,7 @@ function PlayerController:OnActivate()
     self.selectedTargetIndex = 1
 
     self.playerStats = nil
+    self.inventory = nil
     self.actorId = nil
     self.awaitingMove = false
     self.isDead = false
@@ -207,10 +228,13 @@ function PlayerController:OnActivate()
     self:PlaceOnStartCell()
     self:ConnectInput()
     self:ConnectDirectorBus()
+    self:StartClassVisualSpawn()
 end
 
 --- Disconnects every bus handler and releases the instance data.
 function PlayerController:OnDeactivate()
+    self.active = false
+
     if self.tickHandler ~= nil then
         self.tickHandler:Disconnect()
         self.tickHandler = nil
@@ -233,11 +257,25 @@ function PlayerController:OnDeactivate()
         self.step = nil
     end
 
+    if self.visualSpawnHandler ~= nil then
+        self.visualSpawnHandler:Disconnect()
+        self.visualSpawnHandler = nil
+    end
+    self.visualSpawnListener = nil
+    if self.visualMediator ~= nil and self.visualTicket ~= nil then
+        self.visualMediator:Despawn(self.visualTicket)
+    end
+    self.visualMediator = nil
+    self.visualTicket = nil
+    self.visualTicketId = nil
+
     self.map = nil
     self.cell = nil
     self.stickState = nil
     self.modelEntity = nil
+    self.defaultModelEntity = nil
     self.gameDirectorEntity = nil
+    self.inventory = nil
     self.playerStats = nil
     self.enemyCells = nil
     self.enemyEntities = nil
@@ -323,6 +361,33 @@ function PlayerController:ConnectDirectorBus()
         ActorStats = function(handler, actorId, hp, maxHp, energy, maxEnergy, level, xp, attributePoints, abilityPoints)
             return controller:OnActorStats(actorId, hp, maxHp, energy, maxEnergy, level, xp, attributePoints, abilityPoints)
         end,
+        --- Begin a new player inventory snapshot.
+        -- @param handler table: bus handler (unused)
+        -- @param revision number: snapshot version
+        -- @param weight number: total carried weight
+        -- @param limit number: maximum weight
+        InventoryReset = function(handler, revision, weight, limit)
+            controller.inventory = { revision = revision, weight = weight, limit = limit, items = {} }
+        end,
+        --- Store a single entry for the current snapshot.
+        -- @param handler table: bus handler (unused)
+        -- @param revision number: snapshot version
+        -- @param index number: inventory position
+        -- @param id string: item definition
+        -- @param name string: display name
+        -- @param tier string: item tier
+        -- @param rarity string: item rarity
+        -- @param count number: units
+        -- @param weight number: unit weight
+        -- @param price number: unit price
+        -- @param slot string: equipped slot or empty
+        InventoryEntry = function(handler, revision, index, id, name, tier, rarity, count, weight, price, slot)
+            local inventory = controller.inventory
+            if inventory and revision == inventory.revision then
+                inventory.items[index] = { definitionId = id, name = name, tier = tier, rarity = rarity,
+                    count = count, weight = weight, price = price, slot = slot }
+            end
+        end,
         --- Receives ActorDamaged addressed to this entity (or copied NPC damage).
         -- @param handler table: handler table (unused)
         -- @param actorId number: damaged actor id
@@ -369,6 +434,147 @@ function PlayerController:ConnectDirectorBus()
         end,
     }
     self.actorEventsHandler = ActorEvents.Connect(self.actorEventsHandlerTable, self.entityId)
+end
+
+--- Spawns the class visual prefab declared in Classes[classId].prefab as a child of this entity.
+-- Empty paths or resolution failures leave the existing ModelEntity in place (warn once on failure).
+-- The prefab is only spawned when the default ModelEntity can be deactivated afterwards, so a
+-- successful spawn never leaves two avatars visible at the same time.
+function PlayerController:StartClassVisualSpawn()
+    local classDef = Classes[self.classId]
+    local prefabPath = classDef ~= nil and classDef.prefab or ""
+    if type(prefabPath) ~= "string" or prefabPath == "" then
+        return
+    end
+
+    if isValidEntity(self.defaultModelEntity)
+        and (GameEntityContextRequestBus == nil or GameEntityContextRequestBus.Broadcast == nil
+            or GameEntityContextRequestBus.Broadcast.DeactivateGameEntity == nil) then
+        self:WarnOnce("ClassPrefabDeactivate",
+            "PlayerController: GameEntityContextRequestBus.DeactivateGameEntity is unavailable; using ModelEntity for class '"
+            .. tostring(self.classId) .. "'")
+        return
+    end
+    if SpawnableScriptMediator == nil or SpawnableScriptNotificationsBus == nil
+        or SpawnableScriptNotificationsBus.Connect == nil then
+        self:WarnOnce("ClassPrefabBus",
+            "PlayerController: SpawnableScriptMediator or SpawnableScriptNotificationsBus is unavailable; using ModelEntity for class '"
+            .. tostring(self.classId) .. "'")
+        return
+    end
+
+    local asset, productPath, reason = SpawnableAsset.ResolvePrefab(prefabPath)
+    if asset == nil then
+        self:WarnOnce("ClassPrefab." .. tostring(self.classId),
+            "PlayerController: cannot resolve prefab '" .. tostring(prefabPath) .. "' for class '"
+            .. tostring(self.classId) .. "' (catalog path '" .. tostring(productPath) .. "': "
+            .. tostring(reason) .. "); using ModelEntity")
+        return
+    end
+
+    self.visualMediator = SpawnableScriptMediator()
+    local ticket = self.visualMediator:CreateSpawnTicket(asset)
+    if ticket == nil then
+        self.visualMediator = nil
+        self:WarnOnce("ClassPrefabTicket." .. tostring(self.classId),
+            "PlayerController: CreateSpawnTicket failed for class prefab '" .. tostring(prefabPath)
+            .. "'; using ModelEntity")
+        return
+    end
+
+    local ticketId = ticket:GetId()
+    local controller = self
+    local handlerTable = {
+        --- Receives the spawned class visual entities for this ticket.
+        -- @param handler table: handler table (unused)
+        -- @param spawnTicket EntitySpawnTicket: ticket that finished spawning
+        -- @param entityList table: spawned entities (ContainerEntity followed by visual root)
+        -- @return nil
+        OnSpawn = function(handler, spawnTicket, entityList)
+            return controller:OnClassVisualSpawn(ticketId, spawnTicket, entityList)
+        end,
+    }
+    local connection = SpawnableScriptNotificationsBus.Connect(handlerTable, ticketId)
+    self.visualSpawnHandler = connection
+    -- The EBus connection alone does not keep the Lua OnSpawn closure alive.
+    self.visualSpawnListener = handlerTable
+    self.visualTicket = ticket
+    self.visualTicketId = ticketId
+
+    local spawned = self.visualMediator:SpawnAndParentAndTransform(
+        ticket, self.entityId, Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.0, 0.0), 1.0)
+    if not spawned then
+        connection:Disconnect()
+        self.visualSpawnHandler = nil
+        self.visualSpawnListener = nil
+        self.visualTicket = nil
+        self.visualTicketId = nil
+        self.visualMediator = nil
+        self:WarnOnce("ClassPrefabSpawnFailed." .. tostring(self.classId),
+            "PlayerController: SpawnAndParentAndTransform failed for class prefab '"
+            .. tostring(prefabPath) .. "'; using ModelEntity")
+    end
+end
+
+--- Handles SpawnableScriptNotificationsBus.OnSpawn for the class visual prefab ticket.
+-- Disconnects the per-ticket handler, resolves the spawned visual root entity, deactivates the
+-- level's default ModelEntity and points walking animations to the spawned visual root.
+-- @param expectedTicketId number: ticket id captured when connecting the bus
+-- @param spawnTicket EntitySpawnTicket: ticket delivered by the bus
+-- @param entityList table: spawned entity ids (includes prefab ContainerEntity first)
+function PlayerController:OnClassVisualSpawn(expectedTicketId, spawnTicket, entityList)
+    if self.visualTicketId ~= expectedTicketId then
+        return
+    end
+    if spawnTicket ~= nil and spawnTicket.GetId ~= nil and spawnTicket:GetId() ~= expectedTicketId then
+        return
+    end
+
+    if self.visualSpawnHandler ~= nil then
+        self.visualSpawnHandler:Disconnect()
+        self.visualSpawnHandler = nil
+    end
+    self.visualSpawnListener = nil
+    self.visualTicketId = nil
+
+    if not self.active or self.visualMediator == nil then
+        if self.visualMediator ~= nil and self.visualTicket ~= nil then
+            self.visualMediator:Despawn(self.visualTicket)
+        end
+        self.visualTicket = nil
+        return
+    end
+
+    local rootEntity, usedFallback = SpawnableAsset.ResolveRootEntity(entityList)
+    if not isValidEntity(rootEntity) then
+        self:WarnOnce("ClassPrefabRoot." .. tostring(self.classId),
+            "PlayerController: class visual prefab produced no valid root entity; keeping ModelEntity")
+        if self.visualTicket ~= nil then
+            self.visualMediator:Despawn(self.visualTicket)
+        end
+        self.visualTicket = nil
+        return
+    end
+    if usedFallback then
+        self:WarnOnce("ClassPrefabRootFallback",
+            "PlayerController: resolving class visual root without TransformBus parent hierarchy")
+    end
+
+    local oldModel = self.defaultModelEntity
+    if isValidEntity(oldModel) and tostring(oldModel) ~= tostring(rootEntity) then
+        if GameEntityContextRequestBus ~= nil and GameEntityContextRequestBus.Broadcast ~= nil
+            and GameEntityContextRequestBus.Broadcast.DeactivateGameEntity ~= nil then
+            GameEntityContextRequestBus.Broadcast.DeactivateGameEntity(oldModel)
+        else
+            self:WarnOnce("ClassPrefabDeactivate",
+                "PlayerController: GameEntityContextRequestBus.DeactivateGameEntity is unavailable; keeping default ModelEntity active")
+        end
+    end
+
+    self.modelEntity = rootEntity
+    if self.step ~= nil then
+        self:SetWalking(true)
+    end
 end
 
 --- Sends one PlayerEvents method addressed to GameDirectorEntity.
@@ -1051,6 +1257,25 @@ function PlayerController:SpendAbility(abilityId)
         return false
     end
     return self:SendPlayerEvent("SpendAbilityRequest", abilityId)
+end
+
+--- Send an inventory command against the latest snapshot.
+-- @param action string: equip, unequip, use, throw, drop or ammo
+-- @param index number: one-based inventory position, optional for unequip
+-- @param slot string: optional equipment slot
+-- @param count number: optional quantity to drop
+-- @param col number: column for thrown items
+-- @param row number: row for thrown items
+-- @return boolean: whether the command was sent
+function PlayerController:InventoryAction(action, index, slot, count, col, row)
+    if not self.inventory or not self:CanSendCombatCommand() then
+        return false
+    end
+    if action == "throw" and (col == nil or row == nil) then
+        return false
+    end
+    return self:SendPlayerEvent("InventoryRequest", self.inventory.revision, action,
+        index or 0, slot or "", count or 0, col or 0, row or 0)
 end
 
 return PlayerController

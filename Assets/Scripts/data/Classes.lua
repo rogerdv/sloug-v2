@@ -29,7 +29,28 @@
 -- Class entry members (present on every class entry):
 --   id                   : unique string id, equal to the key in this table
 --   name                 : display name from Classes.txt
+--   icon                   : UI icon asset path relative to the project root. An empty string means unassigned.
 --   description          : role / flavor summary taken from Classes.txt
+--   prefab               : visual/avatar prefab asset path used by PlayerController for this class.
+--                          How to provide the path:
+--                          * Preferred: project-relative path to the source prefab as shown in the
+--                            Asset Browser / Explorer from the project root, for example
+--                            "Prefabs/players/Player_Mage.prefab". Case does not matter and both
+--                            "/" and "\" are accepted. The file must be saved in the project and
+--                            processed by Asset Processor so its ".spawnable" product exists.
+--                          * Alternative: the compiled product path relative to Cache/pc, for
+--                            example "prefabs/players/player_mage.spawnable" (assetHint in Inspector).
+--                          Runtime normalization: backslashes become "/", the path is lowercased
+--                          and a trailing ".prefab" is replaced by ".spawnable" before
+--                          PlayerController asks AssetCatalogRequestBus for the AssetId.
+--                          The prefab is spawned as a child of the persistent Player entity (which
+--                          keeps InputConfiguration, PlayerController and follows the camera) and
+--                          replaces the level's ModelEntity when the spawn completes. Its hierarchy
+--                          must be ContainerEntity -> root child holding the Actor and AnimGraph
+--                          components (with a boolean "Move" parameter); see
+--                          Prefabs/players/Player_Mage.prefab. If this field is "" (empty), or the
+--                          path cannot be resolved, PlayerController logs one warning and keeps the
+--                          ModelEntity already placed in Levels/Game/Game.prefab.
 --   baseAttributes       : starting values of the 4 base attributes ("strength", "dexterity",
 --                          "intelligence", "constitution"); always stored in lowercase keys and copied
 --                          per character instance so class tables are never mutated (tunable defaults)
@@ -45,6 +66,7 @@
 --
 -- defaultWeapon members (used by AbilitySystem to resolve weapon-bound ranges and damage bonuses):
 --   family       : weapon family tag ("rifle", "wand", "bareHand")
+--   icon         : UI icon asset path for the starting weapon. An empty string means unassigned.
 --   minRange     : minimum attack range in hex tiles
 --   maxRange     : maximum attack range in hex tiles
 --   requiresAmmo : true if default attacks consume ammunition
@@ -73,8 +95,11 @@ local Classes = {
     soldier = { -- Class definition for Soldier
         id = "soldier", -- Unique class id
         name = "Soldier", -- Display name from Classes.txt
+        icon = "",
         description = "Long range fighter, uses a rifle, default attacks 4-5 tiles away. Rifle requires ammo. Very item based: rifle can use different ammo types to cause fire damage or launch grenades.", -- Classes.txt
+        prefab = "Prefabs/players/Player_Soldier.prefab", -- Source prefab path (see field docs at the top)
         defaultWeapon = { -- Signature weapon profile used for range and proficiency scaling (members documented inline)
+            icon = "",
             family = "rifle", -- Weapon family from Classes.txt
             minRange = 4, -- Default attacks 4-5 tiles away (Classes.txt)
             maxRange = 5, -- Default attacks 4-5 tiles away (Classes.txt)
@@ -104,8 +129,11 @@ local Classes = {
     mage = { -- Class definition for Mage
         id = "mage", -- Unique class id
         name = "Mage", -- Display name from Classes.txt
+        icon = "",
         description = "This class is ability oriented.", -- Classes.txt
+        prefab = "Prefabs/players/Player_Mage.prefab", -- Source prefab path (see field docs at the top)
         defaultWeapon = { -- Signature weapon profile used for range and proficiency scaling (members documented inline)
+            icon = "",
             family = "wand", -- Wand user (has Wands proficiency ability)
             minRange = 1, -- Minimum wand attack range in tiles (tunable default)
             maxRange = 3, -- Maximum wand attack range in tiles (tunable default)
@@ -135,8 +163,11 @@ local Classes = {
     monk = { -- Class definition for Monk
         id = "monk", -- Unique class id
         name = "Monk", -- Display name from Classes.txt
+        icon = "",
         description = "Martial artist channeling inner meditation and energy; resists physical and mental attacks.", -- Summary of Monk abilities in Classes.txt
+        prefab = "", -- No Monk avatar prefab yet: set e.g. "Prefabs/players/Player_Monk.prefab" (empty keeps ModelEntity)
         defaultWeapon = { -- Signature weapon profile used for range and proficiency scaling (members documented inline)
+            icon = "",
             family = "bareHand", -- Fights bare handed (has Close Quarter Combat ability)
             minRange = 1, -- Bare-hand melee range is 1 tile
             maxRange = 1, -- Bare-hand melee range is 1 tile
@@ -168,8 +199,11 @@ local Classes = {
     priest = { -- Class definition for Priest
         id = "priest", -- Unique class id
         name = "Priest", -- Display name from Classes.txt
+        icon = "",
         description = "Divine champion blessed with resistances and the hammer of God.", -- Summary of Priest abilities in Classes.txt
+        prefab = "", -- No Priest avatar prefab yet: set e.g. "Prefabs/players/Player_Priest.prefab" (empty keeps ModelEntity)
         defaultWeapon = { -- Signature weapon profile used for range and proficiency scaling (members documented inline)
+            icon = "",
             family = "wand", -- Wand user (has Wands proficiency ability)
             minRange = 1, -- Minimum wand attack range in tiles (tunable default)
             maxRange = 3, -- Maximum wand attack range in tiles (tunable default)
@@ -198,8 +232,11 @@ local Classes = {
     illusionist = { -- Class definition for Illusionist
         id = "illusionist", -- Unique class id
         name = "Illusionist", -- Display name from Classes.txt
+        icon = "",
         description = "Trickster spellcaster using magic arrows, blinding colors and paralysis.", -- Summary of Illusionist abilities in Classes.txt
+        prefab = "", -- No Illusionist avatar prefab yet: set e.g. "Prefabs/players/Player_Illusionist.prefab" (empty keeps ModelEntity)
         defaultWeapon = { -- Signature weapon profile used for range and proficiency scaling (members documented inline)
+            icon = "",
             family = "wand", -- Wand user (has Wands proficiency ability)
             minRange = 1, -- Minimum wand attack range in tiles (tunable default)
             maxRange = 3, -- Maximum wand attack range in tiles (tunable default)

@@ -21,6 +21,7 @@
 --                    melee/spell bonuses) are always computed from these via sim/CharacterStats.lua.
 --   weapon         : equipped weapon profile (copied per NPC instance):
 --                      family       : weapon family tag
+--                      icon         : UI icon asset path for the weapon. An empty string means unassigned.
 --                      minRange     : minimum attack range in hex tiles (mindkicker head kick = 1)
 --                      maxRange     : maximum attack range in hex tiles
 --                      requiresAmmo : true if weapon attacks require ammunition (NPC basic attacks use 0 ammo)
@@ -30,7 +31,22 @@
 --                                     Mindkicker's head kick — Classes.txt mentions Mindkicker's mental head kick)
 --   abilities      : map { [abilityId] = level } of learned abilities with their exact starting levels
 --                    (keys of data/Abilities.lua, level >= 1, at least one ability; never level 0)
---   prefabKey      : key used by GameDirector to select which prefab property to spawn for this type
+--   prefab         : prefab asset path spawned for this NPC type. How to provide the path:
+--                    * Preferred: project-relative path to the source prefab as shown in the Asset
+--                      Browser / Explorer from the project root, for example
+--                      "Prefabs/npcs/NPC_Spiky.prefab". Case does not matter and both "/" and "\"
+--                      are accepted. The file must be saved in the project and processed by
+--                      Asset Processor so its ".spawnable" product exists.
+--                    * Alternative: the compiled product path relative to Cache/pc, for example
+--                      "prefabs/npcs/npc_spiky.spawnable" (the assetHint shown in Inspector).
+--                    Runtime normalization: backslashes become "/", the path is lowercased and a
+--                    trailing ".prefab" is replaced by ".spawnable" before GameDirector asks
+--                    AssetCatalogRequestBus for the AssetId. Both forms above resolve to the same
+--                    prefab. The prefab hierarchy must be ContainerEntity -> root child holding
+--                    NpcController -> Model (see Prefabs/npcs/NPC_Spiky.prefab).
+--                    If this field is "" (empty), or the path cannot be resolved in the catalog,
+--                    GameDirector logs one warning and falls back to its legacy SpikyPrefab /
+--                    MindkickerPrefab properties.
 --   aggroRange     : hex distance within which the NPC considers the player for offensive abilities (tunable)
 --   preferredRange : hex distance the NPC tries to keep from the player when repositioning (tunable default)
 
@@ -50,6 +66,7 @@ local NpcTypes = {
             constitution = 10,
         },
         weapon = { -- Claws/spines melee profile (tunable defaults)
+            icon = "",
             family = "spines",
             minRange = 1,
             maxRange = 1,
@@ -61,7 +78,7 @@ local NpcTypes = {
         abilities = { -- Exact ability levels this type owns (Player and NPCs.txt)
             bayonet = 1, -- Close-quarter piercing strike (100% weapon damage + bleeding)
         },
-        prefabKey = "spiky", -- Selects GameDirector's SpikyPrefab property
+        prefab = "Prefabs/npcs/NPC_Spiky.prefab", -- Source prefab path (see field docs at the top)
         aggroRange = 8, -- Considers offensive abilities within 8 tiles (tunable default)
         preferredRange = 1, -- Wants to stand adjacent to the player (tunable default)
     },
@@ -79,6 +96,7 @@ local NpcTypes = {
             constitution = 8,
         },
         weapon = { -- Head kick: melee Mental attack referenced by Balanced mind in Classes.txt
+            icon = "",
             family = "bareHand",
             minRange = 1,
             maxRange = 1,
@@ -92,7 +110,7 @@ local NpcTypes = {
             color_explosion = 1, -- Psychic burst of colors: blinds target (cannot attack)
             project_energy = 1, -- Energy projection at 2 tiles when keeping distance
         },
-        prefabKey = "mindkicker", -- Selects GameDirector's MindkickerPrefab property
+        prefab = "Prefabs/npcs/NPC_Mindkicker.prefab", -- Source prefab path (see field docs at the top)
         aggroRange = 8, -- Considers offensive abilities within 8 tiles (tunable default)
         preferredRange = 2, -- Likes to hover 2 tiles away when not closing for a head kick (tunable default)
     },

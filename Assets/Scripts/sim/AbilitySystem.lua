@@ -511,7 +511,9 @@ function AbilitySystem.RollEffects(abilityId, level, rng)
 
     local triggered = {}
     local failedCount = 0
-    for _, effect in ipairs(AbilitySystem.GetEffects(abilityId, level)) do
+    for index, effect in ipairs(AbilitySystem.GetEffects(abilityId, level)) do
+        -- Preserve the fired round's position even if an earlier shot misfired.
+        effect.effectIndex = index
         if effect.type == "damage" and effect.failChance > 0 then
             if type(rng) ~= "table" or type(rng.Chance) ~= "function" then
                 return nil, "An Rng stream is required to roll abilities with fail chances"

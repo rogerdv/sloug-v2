@@ -1,0 +1,22 @@
+
+Item system:
+Items have 4 tiers: low, mid, high, ultra, corresponding to player levels. At higher player levels, higher tier levels should drop. Each tier has rarity levels: Common, uncommon, rare, exceptional and mythic. Uncommon items have 1 bonus (atribute, skill, extra damage types, protections, random effects, etc), rare has 2, exceptional 3 and mythic 4 bonuses. 
+Can have restrictions to equip require one specific class, character level or attribute requirements (like Strenght >10)
+
+Item types: 
+Weapons. Have damage and range. Damage system should be versatile, allowing to have from one to several damage types. Some weapons like mmusket, blunderbuss, crossbow, consume ammo (bullets/arrows). Most weapons are bond to an ability that improves weapon damage
+ 
+Armor: any kind of clothes (capes), armors, helmets, hats, gloves, boots. No shields. Armor provides protection against one or more damage types. There are abilities for armor: Light armor (leather, clothes), Heavy armor (mail, plates) that improve armor protection
+Rings
+Amulets
+Ammo: bullets (normal bullets, incendiary, ice bullets, whatever), grenades, 
+Consumables: scrolls, potions (health, energy, cure poison). Some consumables can be thrown like posion/acid flasks.
+
+Ítems have weight (even 0 for some items) and price
+
+Item generation and drop
+There will be some unique or predefined items, but most items will be created with random attributes and bonuses according to rarity
+
+Inventory:
+The player has an inventory, only limited by weight. NPCs have an inventory, but limited to only equipped weapon
+

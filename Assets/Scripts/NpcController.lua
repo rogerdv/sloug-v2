@@ -4,6 +4,11 @@
 --     and snaps the entity to its starting tile on map (mapX, mapY).
 --   ActorStepped(actorId, col, row): interpolates the entity from its current
 --     world position to the destination tile and rotates it to face the step.
+--   ActorDamaged(actorId, amount, hpLeft, damageType): informational, no visual
+--     reaction is required for NPCs.
+--   ActorDied(actorId): stops any step in progress before the ticket is despawned.
+--   The remaining ActorEvents methods (ActorStats, TurnStarted, ActionRejected and
+--   ActorRegistered) are no-ops because only the player uses those notifications.
 --
 -- TickBus is connected only while a step is in progress and disconnected as soon
 -- as the step finishes. All communication goes through EBus/ScriptEvents.
@@ -104,6 +109,61 @@ function NpcController:OnActivate()
         ActorStepped = function(handler, actorId, col, row)
             return controller:OnActorStepped(actorId, col, row)
         end,
+        --- Receives ActorDamaged addressed to this NPC entity.
+        -- @param handler table: handler table (unused)
+        -- @param actorId number: damaged actor id
+        -- @param amount number: HP lost
+        -- @param hpLeft number: HP remaining
+        -- @param damageType string: damage type id
+        -- @return nil
+        ActorDamaged = function(handler, actorId, amount, hpLeft, damageType)
+            return controller:OnActorDamaged(actorId, amount, hpLeft, damageType)
+        end,
+        --- Receives ActorDied addressed to this NPC entity.
+        -- @param handler table: handler table (unused)
+        -- @param actorId number: dead actor id
+        -- @return nil
+        ActorDied = function(handler, actorId)
+            return controller:OnActorDied(actorId)
+        end,
+        --- Receives ActorStats if the event is ever addressed to this NPC entity (ignored).
+        -- @param handler table: handler table (unused)
+        -- @param actorId number: actor id the stats belong to
+        -- @param hp number: current health points
+        -- @param maxHp number: maximum health points
+        -- @param energy number: current energy
+        -- @param maxEnergy number: maximum energy
+        -- @param level number: character level
+        -- @param xp number: accumulated experience points
+        -- @param attributePoints number: unspent attribute points
+        -- @param abilityPoints number: unspent ability points
+        -- @return nil
+        ActorStats = function(handler, actorId, hp, maxHp, energy, maxEnergy, level, xp, attributePoints, abilityPoints)
+        end,
+        --- Receives TurnStarted if the event is ever addressed to this NPC entity (ignored).
+        -- @param handler table: handler table (unused)
+        -- @param actorId number: actor id starting its turn
+        -- @param turnNumber number: round number
+        -- @param isPlayerTurn boolean: true at the start of a player phase
+        -- @return nil
+        TurnStarted = function(handler, actorId, turnNumber, isPlayerTurn)
+        end,
+        --- Receives ActionRejected if the event is ever addressed to this NPC entity (ignored).
+        -- @param handler table: handler table (unused)
+        -- @param reason string: rejection reason from the simulation
+        -- @return nil
+        ActionRejected = function(handler, reason)
+        end,
+        --- Receives ActorRegistered if the event is ever addressed to this NPC entity (ignored).
+        -- @param handler table: handler table (unused)
+        -- @param actorId number: spawn actor id
+        -- @param entity EntityId: spawned actor entity id
+        -- @param isEnemy boolean: true for enemy NPCs
+        -- @param col number: spawn column
+        -- @param row number: spawn row
+        -- @return nil
+        ActorRegistered = function(handler, actorId, entity, isEnemy, col, row)
+        end,
     }
     self.actorEventsHandler = ActorEvents.Connect(self.actorEventsHandlerTable, self.entityId)
 end
@@ -168,6 +228,34 @@ function NpcController:OnBindActor(actorId, isPlayer, col, row, mapX, mapY)
         TransformBus.Event.SetWorldTranslation(self.entityId, Vector3(standingPosition(cell)))
         TransformBus.Event.SetWorldRotation(self.entityId, Vector3(0.0, 0.0, 0.0))
     end
+end
+
+--- Receives damage notifications for NPCs (no visual reaction is required).
+-- @param actorId number: damaged actor id
+-- @param amount number: HP lost
+-- @param hpLeft number: HP remaining
+-- @param damageType string: damage type id
+function NpcController:OnActorDamaged(actorId, amount, hpLeft, damageType)
+    -- Damage feedback is not shown on NPCs; the callback only prevents the Lua
+    -- EBus handler from receiving an event without a bound function.
+end
+
+--- Stops movement and clears the binding when this NPC dies.
+-- GameDirector despawns the entity ticket right after delivering ActorDied.
+-- @param actorId number: dead actor id
+function NpcController:OnActorDied(actorId)
+    if self.actorId == nil or actorId ~= self.actorId then
+        return
+    end
+    if self.tickHandler ~= nil then
+        self.tickHandler:Disconnect()
+        self.tickHandler = nil
+    end
+    if self.step ~= nil then
+        self.step = nil
+        self:SetWalking(false)
+    end
+    self.actorId = nil
 end
 
 --- Starts an interpolated step to (col, row) when this NPC's actorId matches.

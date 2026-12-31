@@ -1,0 +1,5 @@
+1- Map generation, player movement, change maps
+2- NPCs
+3- Items and inventory
+4- Abilities
+5- Combat

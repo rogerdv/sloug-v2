@@ -31,6 +31,8 @@ local NpcTypes = require("Assets.Scripts.data.NpcTypes")
 local AbilitySystem = require("Assets.Scripts.sim.AbilitySystem")
 local CharacterStats = require("Assets.Scripts.sim.CharacterStats")
 local HexMovement = require("Assets.Scripts.sim.HexMovement")
+local Inventory = require("Assets.Scripts.sim.Inventory")
+local ItemSystem = require("Assets.Scripts.sim.ItemSystem")
 local GridCoordinates = require("Assets.Scripts.Utils.GridCoordinates")
 local RectMapGenerator = require("Assets.Scripts.sim.RectMapGenerator")
 
@@ -228,33 +230,33 @@ end
 -- @param abilityId string: ability id for event labels ("BasicAttack" for basic attacks)
 -- @param isBasicAttack boolean: true for basic weapon attacks (weapon range/damageScope, no Dex cast bonus)
 -- @param events table: event array to append to
--- @return boolean: target.alive (true while the target remains alive, including when it evades)
+-- @return boolean, boolean: target alive and hit connected
 local function applyDamageEffect(state, attacker, target, effect, abilityId, isBasicAttack, events)
     if not target.alive then
         return false
     end
 
     local evasion = target.derived.evasionChance or 0
-    if evasion > 0 and state.rng:Chance(evasion) then
+    if not effect.secondary and evasion > 0 and state.rng:Chance(evasion) then
         events[#events + 1] = {
             type = "evaded",
             actorId = target.id,
             sourceId = attacker.id,
             abilityId = abilityId,
         }
-        return target.alive
+        return target.alive, false
     end
 
     local weapon = attacker.weapon or {}
     local weaponMinRange = weapon.minRange or 1
-    local dmgType = effect.damageType
+    local dmgType = effect.componentType or effect.damageType
     if dmgType == "weapon" or dmgType == nil then
         dmgType = weapon.damageType or "Physical"
     end
 
     local raw = 0.0
     if effect.unit == "percent" then
-        raw = (effect.amount / 100.0) * (weapon.damage or 0)
+        raw = (effect.amount / 100.0) * (effect.componentDamage or weapon.damage or 0)
     else
         raw = effect.amount or 0
     end
@@ -280,7 +282,8 @@ local function applyDamageEffect(state, attacker, target, effect, abilityId, isB
         end
     end
 
-    local mult = AbilitySystem.GetDamageMultiplier(attacker.sheet, scope)
+    local mult = AbilitySystem.GetDamageMultiplier(ItemSystem.GetEffectiveSheet(attacker), scope)
+    mult = mult * ItemSystem.GetEquipmentDamageMultiplier(attacker, scope)
     if not isBasicAttack then
         -- Dexterity improves casted abilities (active/sustained), never basic attacks.
         mult = mult * (1.0 + (attacker.derived.castBonusPercent or 0) / 100.0)
@@ -288,11 +291,19 @@ local function applyDamageEffect(state, attacker, target, effect, abilityId, isB
 
     local resMult = 1.0
     if dmgType == "Mental" then
+        -- derived.mentalResist includes Intelligence, passives and item resistances.
         resMult = math.max(0.0, 1.0 - (target.derived.mentalResist or 0) / 100.0)
     else
-        resMult = AbilitySystem.GetResistanceMultiplier(target.sheet, dmgType)
+        -- Combine passive resistances with item protection/resistance percentages (capped at 100%).
+        local passiveResist = (1.0 - AbilitySystem.GetResistanceMultiplier(ItemSystem.GetEffectiveSheet(target), dmgType)) * 100.0
+        local totalResist = math.max(0.0, math.min(100.0,
+            passiveResist + ItemSystem.GetItemResistancePercent(target, dmgType)))
+        resMult = 1.0 - totalResist / 100.0
     end
 
+    if effect.secondary then
+        attrBonus = 0
+    end
     local dmg = math.max(0, math.floor((raw + attrBonus) * mult * resMult + 0.5))
     local remainingDmg = dmg
     local absorbedTotal = 0
@@ -352,7 +363,7 @@ local function applyDamageEffect(state, attacker, target, effect, abilityId, isB
     if target.hp <= 0 then
         handleDeath(state, target, attacker.id, events)
     end
-    return target.alive
+    return target.alive, true
 end
 
 --- Internal helper: applies all rolled "status" effects to a living target in effect definition order.
@@ -398,7 +409,31 @@ local function applyStatusEffectsToTarget(state, source, target, triggered, even
     end
 end
 
---- Performs a basic weapon attack from attacker to target (0 energy, 0 ammo cost).
+--- Collect the damage components of a weapon and the actual round fired.
+-- @param weapon table: effective weapon profile
+-- @param ammo table or nil: consumed round
+-- @return table: ordered damage components
+local function shotComponents(weapon, ammo)
+    local components = {}
+    for _, component in ipairs(weapon.damageTypes or {}) do
+        components[#components + 1] = component
+    end
+    if #components == 0 then
+        components[1] = { damageType = weapon.damageType or "Physical", amount = weapon.damage or 1 }
+    end
+    for _, damageType in ipairs(ammo and ammo.extraDamageTypes or {}) do
+        components[#components + 1] = { damageType = damageType,
+            amount = math.max(1, math.floor((weapon.damage or 1) * 0.25 + 0.5)) }
+    end
+    for _, bonus in ipairs(ammo and ammo.bonuses or {}) do
+        if bonus.kind == "extraDamageType" then
+            components[#components + 1] = bonus
+        end
+    end
+    return components
+end
+
+--- Performs a basic weapon attack using one matching round when required.
 -- Range is the weapon's [minRange, maxRange] (soldier rifle 4-5 cannot hit adjacent; monk/bayonet melee is 1).
 -- Consumes the attacker's turn when TurnSimulator executes it for the player (returns ok, reason, events).
 -- @param state table: simulation state
@@ -431,22 +466,69 @@ function CombatSystem.BasicAttack(state, attacker, target)
         return false, "Target is out of weapon range (" .. minRange .. "-" .. maxRange .. " tiles)", events
     end
 
-    -- Basic attacks cost 0 energy and 0 ammo (ammoCost applies to abilities such as burst/headshot).
+    -- Ammo-requiring weapons consume one matching round per shot (Docs/Item system.txt).
+    local ammoOk, ammoErr, consumedAmmo = ItemSystem.ConsumeAmmoForShot(attacker, weapon)
+    if not ammoOk then
+        return false, ammoErr or "Not enough ammo", events
+    end
+
+    -- Basic attacks cost 0 energy; ammo is handled above.
     events[#events + 1] = {
         type = "basicAttack",
         actorId = attacker.id,
         targetId = target.id,
         weaponFamily = weapon.family,
+        ammoId = consumedAmmo and consumedAmmo.definitionId or nil,
     }
 
-    local effect = {
-        type = "damage",
-        damageType = weapon.damageType or "Physical",
-        unit = "flat",
-        amount = weapon.damage or 1,
-        failChance = 0,
-    }
-    applyDamageEffect(state, attacker, target, effect, "BasicAttack", true, events)
+    for index, component in ipairs(shotComponents(weapon, consumedAmmo)) do
+        if not target.alive then
+            break
+        end
+        local effect = {
+            type = "damage",
+            damageType = component.damageType,
+            unit = "flat",
+            amount = component.amount,
+            secondary = index > 1,
+            failChance = 0,
+        }
+        local _, connected = applyDamageEffect(state, attacker, target, effect, "BasicAttack", true, events)
+        if not connected then
+            return true, nil, events
+        end
+    end
+
+    -- Item on-hit status bonuses apply once per connecting basic attack while the target lives.
+    if target.alive then
+        for _, bonus in ipairs(ItemSystem.GetOnHitStatuses(attacker)) do
+            local statusEffect = {
+                status = bonus.status,
+                duration = bonus.turns or 1,
+                damagePerTurn = bonus.damagePerTurn or 0,
+            }
+            AbilitySystem.ApplyStatus(target.statuses, statusEffect)
+            if target.statusSources ~= nil then
+                target.statusSources[statusEffect.status] = attacker.id
+            end
+            if attacker.isPlayer then
+                target.engagedByPlayer = true
+            end
+            if (statusEffect.damagePerTurn or 0) > 0 then
+                target.lastDamagedBy = attacker.id
+            end
+            events[#events + 1] = {
+                type = "statusApplied",
+                actorId = target.id,
+                sourceId = attacker.id,
+                status = statusEffect.status,
+                duration = statusEffect.duration,
+                turnsLeft = statusEffect.duration,
+                damagePerTurn = statusEffect.damagePerTurn,
+            }
+        end
+    end
+
     return true, nil, events
 end
 
@@ -573,17 +655,22 @@ function CombatSystem.UseAbility(state, actor, abilityId, targetInfo)
         return true, nil, events, false
     end
 
-    local level = AbilitySystem.GetAbilityLevel(actor.sheet, abilityId)
+    local sheet = ItemSystem.GetEffectiveSheet(actor)
+    local level = AbilitySystem.GetAbilityLevel(sheet, abilityId)
     local weapon = actor.weapon or {}
+    local rounds = def.ammoCost or 0
+    if rounds > 0 and not weapon.requiresAmmo then
+        return false, "This ability requires a ranged ammunition weapon", events, false
+    end
     local context = {
         energy = actor.energy,
-        ammo = actor.ammo,
+        ammo = ItemSystem.CountAvailableAmmo(actor, weapon),
         weaponMinRange = weapon.minRange,
         weaponMaxRange = weapon.maxRange,
         targetDistance = targetDistance,
         isSustainedActive = false,
     }
-    local canUse, reason = AbilitySystem.CanUseAbility(actor.sheet, abilityId, context)
+    local canUse, reason = AbilitySystem.CanUseAbility(sheet, abilityId, context)
     if not canUse then
         return false, reason, events, false
     end
@@ -596,7 +683,12 @@ function CombatSystem.UseAbility(state, actor, abilityId, targetInfo)
     local failedCount = failedOrReason or 0
 
     actor.energy = actor.energy - (def.energyCost or 0)
-    actor.ammo = actor.ammo - (def.ammoCost or 0)
+    -- CanUseAbility verified the complete cost before any resources were spent.
+    local fired = {}
+    for index = 1, rounds do
+        local _, _, ammo = ItemSystem.ConsumeAmmoForShot(actor, weapon)
+        fired[index] = ammo
+    end
     local consumedTurn = def.consumesTurn == true
 
     events[#events + 1] = {
@@ -646,7 +738,16 @@ function CombatSystem.UseAbility(state, actor, abilityId, targetInfo)
             -- Apply damage effects in definition order, stopping on a dead target...
             for _, effect in ipairs(triggered) do
                 if target.alive and effect.type == "damage" then
-                    applyDamageEffect(state, actor, target, effect, abilityId, false, events)
+                    if effect.damageType == "weapon" and effect.unit == "percent" then
+                        for i, part in ipairs(shotComponents(weapon, fired[effect.effectIndex])) do
+                            local hit = { damageType = "weapon", unit = "percent", amount = effect.amount,
+                                componentType = part.damageType, componentDamage = part.amount, secondary = i > 1 }
+                            local alive, connected = applyDamageEffect(state, actor, target, hit, abilityId, false, events)
+                            if not alive or not connected then break end
+                        end
+                    else
+                        applyDamageEffect(state, actor, target, effect, abilityId, false, events)
+                    end
                 end
             end
             -- ...and only apply statuses if the target survived the damage.
@@ -682,7 +783,8 @@ function CombatSystem.PulseSustainedAuras(state, actor)
     table.sort(activeIds)
 
     for _, abilityId in ipairs(activeIds) do
-        local level = AbilitySystem.GetAbilityLevel(actor.sheet, abilityId)
+        local level = math.max(AbilitySystem.GetAbilityLevel(actor.sheet, abilityId),
+            ItemSystem.GetEffectiveAbilityLevel(actor, abilityId))
         if level > 0 then
             local damageEffects = {}
             for _, effect in ipairs(AbilitySystem.GetEffects(abilityId, level)) do
@@ -722,6 +824,124 @@ function CombatSystem.PulseSustainedAuras(state, actor)
     end
 
     return events
+end
+
+--- Uses a consumable item from the actor's inventory (self potions/scrolls or thrown flasks).
+-- Self effects (heal, energy, cure) delegate to ItemSystem.UseItem. Thrown damage items require
+-- targetInfo.col/row within the effect range and hit living enemies of the actor inside the radius
+-- (or on the target cell when radius == 0) in state.actorOrder order.
+-- @param state table: simulation state (mutated in place; uses state.rng for evasion rolls)
+-- @param actor table: character using the item
+-- @param itemOrIndex table or number: item instance or inventory array index
+-- @param targetInfo table or nil: { col = number, row = number } for thrown items
+-- @return boolean, string or nil, table, boolean: ok, rejection reason, ordered events, consumedTurn
+function CombatSystem.UseItem(state, actor, itemOrIndex, targetInfo)
+    local events = {}
+    if not actor or not actor.alive then
+        return false, "Actor is dead", events, false
+    end
+    if not CombatSystem.CanActNow(actor) then
+        return false, "Actor cannot act (paralyzed)", events, false
+    end
+    if type(actor.inventory) ~= "table" then
+        return false, "Actor has no inventory", events, false
+    end
+    local item = Inventory.ResolveItem(actor.inventory, itemOrIndex)
+    if item == nil then
+        return false, "Item is not in the character inventory", events, false
+    end
+    local itemId = item.definitionId or item.id or "unknown"
+    local effect = item.effect
+    if type(effect) ~= "table" then
+        return false, "Item has no use effect", events, false
+    end
+    local consumesTurn = ItemSystem.ConsumesTurn(item)
+
+    if effect.type == "heal" or effect.type == "energy" or effect.type == "cure" then
+        if targetInfo then
+            return false, "This item must be used on yourself", {}, false
+        end
+        local ok, err, usedEvents = ItemSystem.UseItem(actor, item)
+        if not ok then
+            return false, err, {}, false
+        end
+        for _, ev in ipairs(usedEvents) do
+            events[#events + 1] = ev
+        end
+        return true, nil, events, consumesTurn
+    end
+
+    if effect.type ~= "damage" or effect.thrown ~= true then
+        return false, "Item effect requires a target", {}, false
+    end
+
+    local info = targetInfo or {}
+    local col, row = info.col, info.row
+    if type(col) ~= "number" or type(row) ~= "number" then
+        return false, "Target location coordinates are required", {}, false
+    end
+    if RectMapGenerator.GetCell(state.map, col, row) == nil then
+        return false, "Target cell is outside the map", {}, false
+    end
+    local minRange = effect.minRange or 1
+    local maxRange = effect.maxRange or minRange
+    local distance = GridCoordinates.Distance(actor.col, actor.row, col, row)
+    if distance < minRange or distance > maxRange then
+        return false, "Target is out of item range (" .. minRange .. "-" .. maxRange .. " tiles)", {}, false
+    end
+
+    Inventory.RemoveItem(actor.inventory, item, 1)
+    events[#events + 1] = {
+        type = "itemUsed",
+        actorId = actor.id,
+        itemId = itemId,
+        effect = "damage",
+        damageType = effect.damageType,
+        targetCol = col,
+        targetRow = row,
+        consumesTurn = consumesTurn,
+    }
+
+    local radius = effect.radius or 0
+    local targets = {}
+    if radius > 0 then
+        for _, id in ipairs(state.actorOrder or {}) do
+            local candidate = state.actors[id]
+            if candidate and candidate.alive and candidate.faction ~= actor.faction
+                and GridCoordinates.Distance(col, row, candidate.col, candidate.row) <= radius then
+                targets[#targets + 1] = candidate
+            end
+        end
+    else
+        local candidate = CombatSystem.GetLivingActorAt(state, col, row)
+        if candidate and candidate.faction ~= actor.faction then
+            targets[1] = candidate
+        end
+    end
+
+    local damageEffect = {
+        type = "damage",
+        damageType = effect.damageType or "Physical",
+        unit = "flat",
+        amount = effect.amount or 0,
+        failChance = 0,
+    }
+    for _, target in ipairs(targets) do
+        if target.alive then
+            local alive, connected = applyDamageEffect(state, actor, target, damageEffect, itemId, false, events)
+            if alive and connected then
+                for _, bonus in ipairs(item.bonuses or {}) do
+                    if bonus.kind == "extraDamageType" then
+                        local extra = { damageType = bonus.damageType, amount = bonus.amount,
+                            unit = "flat", secondary = true }
+                        applyDamageEffect(state, actor, target, extra, itemId, false, events)
+                    end
+                end
+            end
+        end
+    end
+
+    return true, nil, events, consumesTurn
 end
 
 --- Computes a lexicographic ranking tuple for an NPC candidate position (lower is better).

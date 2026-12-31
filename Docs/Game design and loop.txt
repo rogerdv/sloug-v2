@@ -1,0 +1,12 @@
+
+The game is a turn based roguelite bullet hell with an procedurally generated hexagonal tile map. Every movement or action (attack, ability) consumes one turn. Certain ability effects can make the target lost turns. All movements must be to one adyacent tile, except for traslation abilities which allow to teleport to several tiles away.
+In each map, map size/20 NPCs are spawned every 5 turns, that is called "a wave". Again, depending on map size, 10-15 waves will be spawned per map: if map size>50 then 12-15 waves, else, 8-10 waves. If all waves are defeated, a boss is spawned. To avoid boss, leave the map before completing waves.
+
+World depth: the starting map (depth=1) will have access point to other maps: magic gateways, cave entrances, etc. Depending on size, submaps can lead to more maps, allowing a world with more than 50 locations. If you leave a map and come back, wave number are reset. Deeper levels (>2) increase NPC difficulty
+
+Controls
+movement: QWEASD or controller left stick
+Left click: attack or interact
+Mouse/controller right stick  moves the selector
+Right click/controller X on NPC: if hostile, shows a radial menu with abilities in left side and usable items on right
+Enter/Controller A: if standing in an exit tile, changes map

@@ -32,7 +32,7 @@
 --                        maxWeight, maxCarryWeight, meleeBonus, spellBonus, evasionChance, castBonusPercent,
 --                        mentalResistFromInt, mentalResist, effectiveStrength, effectiveDexterity,
 --                        effectiveIntelligence, effectiveConstitution)
---   hp, energy, ammo   : current resource values (ammo pool is finite but generous; basic attacks cost 0 ammo)
+--   hp, energy, ammo   : current resources. Only NPCs use numeric ammo. Players carry ammo stacks.
 --   xp                 : number, XP accumulated inside the CURRENT level (0 <= xp < GetXpForNextLevel(level))
 --   xpReward           : number, XP granted to the player when this character dies (NPCs only)
 --   sheet              : AbilitySystem ability sheet (sheet.level is the single source of truth for level,
@@ -55,17 +55,21 @@
 local Classes = require("Assets.Scripts.data.Classes")
 local NpcTypes = require("Assets.Scripts.data.NpcTypes")
 local AbilitySystem = require("Assets.Scripts.sim.AbilitySystem")
+local Inventory = require("Assets.Scripts.sim.Inventory")
+local ItemSystem = require("Assets.Scripts.sim.ItemSystem")
+
+local DerivedStats = require("Assets.Scripts.sim.DerivedStats")
 
 local CharacterStats = {}
 
 -- Numeric tunables (constants, not tables, so nothing mutable lives at module scope).
-CharacterStats.MELEE_STR_SCALE = 0.5           -- Melee damage bonus per point of Strength (tunable default)
-CharacterStats.SPELL_INT_SCALE = 0.5           -- Spell damage bonus per point of Intelligence (tunable default)
-CharacterStats.EVASION_PER_DEX = 0.01          -- Attack evasion probability per point of Dexterity (1% per Dex)
-CharacterStats.EVASION_CAP = 0.5               -- Maximum evasion probability (50% cap, tunable default)
-CharacterStats.DEX_CAST_PERCENT_PER_POINT = 0.25 -- +% damage on casted abilities per point of Dexterity (tunable)
-CharacterStats.MENTAL_RESIST_PER_INT = 1.0     -- % mental resistance per point of Intelligence (tunable default)
-CharacterStats.DEFAULT_PLAYER_AMMO = 999       -- Generous player ammo pool until item/loot ammo is implemented
+CharacterStats.MELEE_STR_SCALE = DerivedStats.MELEE_STR_SCALE
+CharacterStats.SPELL_INT_SCALE = DerivedStats.SPELL_INT_SCALE
+CharacterStats.EVASION_PER_DEX = DerivedStats.EVASION_PER_DEX
+CharacterStats.EVASION_CAP = DerivedStats.EVASION_CAP
+CharacterStats.DEX_CAST_PERCENT_PER_POINT = DerivedStats.DEX_CAST_PERCENT_PER_POINT
+CharacterStats.MENTAL_RESIST_PER_INT = DerivedStats.MENTAL_RESIST_PER_INT
+CharacterStats.DEFAULT_PLAYER_AMMO = 30        -- Starting rounds for ammunition weapons
 CharacterStats.DEFAULT_NPC_AMMO = 100          -- Generous NPC ammo pool (NPC basic attacks cost 0 ammo)
 CharacterStats.REGEN_EPSILON = 1e-9            -- Float tolerance for fractional per-turn regeneration accumulators
 
@@ -87,27 +91,28 @@ local function shallowCopy(source)
     return copy
 end
 
---- Effective value of a single attribute: max(1, floor(base + modifier)).
--- @param char table: character table with baseAttributes and attributeModifiers
--- @param key string: lowercase attribute key
--- @return number: effective integer attribute value (at least 1)
-local function effectiveAttribute(char, key)
-    local base = (char.baseAttributes and char.baseAttributes[key]) or 1
-    local modifier = (char.attributeModifiers and char.attributeModifiers[key]) or 0
-    return math.max(1, math.floor(base + modifier))
+--- Initializes the item fields of a freshly created character.
+-- Gives the character an Inventory container, an empty equipment table and a default weapon profile.
+-- @param char table: character under construction
+-- @param defaultWeapon table: fallback weapon profile used when no weapon item is equipped
+-- @param weaponItem table or nil: weapon item placed in the inventory and equipped right away
+-- @param npc boolean: true for NPC inventories (single equipped weapon only)
+local function initCharacterItems(char, defaultWeapon, weaponItem, npc)
+    char.defaultWeapon = shallowCopy(defaultWeapon or {})
+    char.equipment = {}
+    char.inventory = npc and Inventory.CreateForNpc(nil) or Inventory.Create()
+    if type(weaponItem) == "table" then
+        if npc then
+            char.inventory = Inventory.CreateForNpc(weaponItem)
+            char.equipment.weapon = char.inventory.items[1]
+        else
+            Inventory.AddItem(char.inventory, weaponItem, char)
+            char.equipment.weapon = char.inventory.items[1]
+        end
+    end
 end
 
---- Computes the four effective attributes (baseAttributes + attributeModifiers, minimum 1, integer).
--- @param char table: character table
--- @return table: new table { strength, dexterity, intelligence, constitution }
-function CharacterStats.GetEffectiveAttributes(char)
-    return {
-        strength = effectiveAttribute(char, "strength"),
-        dexterity = effectiveAttribute(char, "dexterity"),
-        intelligence = effectiveAttribute(char, "intelligence"),
-        constitution = effectiveAttribute(char, "constitution"),
-    }
-end
+CharacterStats.GetEffectiveAttributes = DerivedStats.GetEffectiveAttributes
 
 --- Recomputes every derived stat from scratch from effective attributes and learned passives.
 -- Never accumulates onto previous derived values. Adjusts current hp/energy by the max delta when maxima
@@ -116,51 +121,7 @@ end
 -- @param char table: character table to update (char.derived, char.hp and char.energy are replaced)
 -- @return table: the new char.derived table
 function CharacterStats.Recalculate(char)
-    local oldMaxHp = char.derived and char.derived.maxHp or nil
-    local oldMaxEnergy = char.derived and char.derived.maxEnergy or nil
-
-    local eff = CharacterStats.GetEffectiveAttributes(char)
-    local str, dex, intel, con = eff.strength, eff.dexterity, eff.intelligence, eff.constitution
-    local passive = AbilitySystem.GetPassiveModifiers(char.sheet)
-    local passiveMental = passive.resistances.Mental or 0
-
-    -- Fresh table built from formulas: derived stats never accumulate across calls.
-    local derived = {
-        effectiveStrength = str,
-        effectiveDexterity = dex,
-        effectiveIntelligence = intel,
-        effectiveConstitution = con,
-        maxHp = math.max(1, math.floor(con * 5 + str * 2)),
-        hpRegen = con / 2, -- Exact Con / 2 HP per turn (fractional part accumulates in hpRegenAcc)
-        maxEnergy = math.max(0, math.floor(intel * 3)),
-        energyRegen = intel / 3, -- Exact Int / 3 energy per turn (fractional part accumulates in energyRegenAcc)
-        maxWeight = math.floor(str * 20), -- Strength rule: max carry weight = Str * 20
-        meleeBonus = math.floor(str * CharacterStats.MELEE_STR_SCALE),
-        spellBonus = math.floor(intel * CharacterStats.SPELL_INT_SCALE),
-        evasionChance = math.max(0.0, math.min(CharacterStats.EVASION_CAP, dex * CharacterStats.EVASION_PER_DEX)),
-        castBonusPercent = math.max(0.0, dex * CharacterStats.DEX_CAST_PERCENT_PER_POINT),
-        mentalResistFromInt = math.max(0.0, math.min(100.0, intel * CharacterStats.MENTAL_RESIST_PER_INT)),
-    }
-    derived.maxCarryWeight = derived.maxWeight
-    derived.mentalResist = math.max(0.0, math.min(100.0, derived.mentalResistFromInt + passiveMental))
-
-    char.derived = derived
-
-    if oldMaxHp == nil then
-        char.hp = derived.maxHp
-    elseif (char.hp or 0) > 0 then
-        char.hp = math.min(derived.maxHp, math.max(1, char.hp + (derived.maxHp - oldMaxHp)))
-    else
-        char.hp = math.min(char.hp or 0, derived.maxHp)
-    end
-
-    if oldMaxEnergy == nil then
-        char.energy = derived.maxEnergy
-    else
-        char.energy = math.min(derived.maxEnergy, math.max(0.0, (char.energy or 0) + (derived.maxEnergy - oldMaxEnergy)))
-    end
-
-    return derived
+    return DerivedStats.Recalculate(char, ItemSystem.GetEquipmentModifiers(char), ItemSystem.GetEffectiveSheet(char))
 end
 
 --- Builds the shared bookkeeping fields for a fresh character instance.
@@ -223,7 +184,7 @@ function CharacterStats.CreatePlayer(opts)
         options.faction or "player",
         options.col or 0,
         options.row or 0,
-        options.ammo or CharacterStats.DEFAULT_PLAYER_AMMO
+        0 -- Players carry ammunition only in inventory stacks.
     )
     char.name = classDef.name
     char.classId = classId
@@ -232,7 +193,32 @@ function CharacterStats.CreatePlayer(opts)
     char.weapon = shallowCopy(classDef.defaultWeapon)
     char.sheet = sheet
 
-    CharacterStats.Recalculate(char)
+    -- Starting equipment: the class's signature weapon as a real item plus matching starting ammo
+    -- when the weapon requires ammunition (Docs/Item system.txt: weapons like muskets/crossbows
+    -- consume ammo).
+    local weaponItem = ItemSystem.CreateFromWeaponProfile(classDef.defaultWeapon, {
+        id = "starting_" .. tostring(classId) .. "_weapon",
+        name = tostring(classDef.name or classId) .. " Weapon",
+        tier = "low",
+        rarity = "common",
+        weight = 1.0,
+        price = 0,
+    })
+    -- The signature weapon can be dropped. Empty hands must not recreate it.
+    initCharacterItems(char, { family = "bareHand", minRange = 1, maxRange = 1,
+        damageScope = "bareHand", damage = 1, damageType = "Physical" }, weaponItem, false)
+    if classDef.defaultWeapon and classDef.defaultWeapon.requiresAmmo then
+        local ammoItemId = classDef.defaultWeapon.ammoType == "arrow" and "arrow" or "bullet"
+        local ammoItem = ItemSystem.GenerateItem({ itemId = ammoItemId })
+        if ammoItem ~= nil then
+            local rounds = options.ammo or CharacterStats.DEFAULT_PLAYER_AMMO
+            if rounds > 0 then
+                Inventory.AddItem(char.inventory, ammoItem, char, rounds)
+            end
+        end
+    end
+
+    ItemSystem.RefreshCharacter(char)
     return char, nil
 end
 
@@ -282,7 +268,17 @@ function CharacterStats.CreateNpc(opts)
     char.sheet = sheet
     char.xpReward = typeDef.xpReward or 0
 
-    CharacterStats.Recalculate(char)
+    -- NPC inventories are limited to their single equipped weapon (Docs/Item system.txt).
+    local weaponItem = ItemSystem.CreateFromWeaponProfile(typeDef.weapon, {
+        id = "npc_" .. tostring(npcType) .. "_weapon",
+        name = tostring(typeDef.name or npcType) .. " Weapon",
+        tier = "low",
+        rarity = "common",
+        weight = 1.0,
+        price = 0,
+    })
+    initCharacterItems(char, typeDef.weapon, weaponItem, true)
+    ItemSystem.RefreshCharacter(char)
     return char, nil
 end
 
@@ -397,29 +393,7 @@ function CharacterStats.IsSustainedActive(char, abilityId)
     return char ~= nil and char.sustained ~= nil and char.sustained[abilityId] == true
 end
 
---- Stops a sustained ability and removes every barrier belonging to it.
--- @param char table: character whose sustained ability stops
--- @param abilityId string: sustained ability id to stop
--- @return boolean: true if the ability was active and is now stopped, false if it was not active
-function CharacterStats.StopSustained(char, abilityId)
-    if not char or not char.sustained then
-        return false
-    end
-    local wasActive = char.sustained[abilityId] == true
-    char.sustained[abilityId] = nil
-
-    if char.barriers then
-        local remaining = {}
-        for _, barrier in ipairs(char.barriers) do
-            if barrier.id ~= abilityId then
-                remaining[#remaining + 1] = barrier
-            end
-        end
-        char.barriers = remaining
-    end
-
-    return wasActive
-end
+CharacterStats.StopSustained = DerivedStats.StopSustained
 
 --- Processes start-of-turn upkeep, status ticks (DoT and duration decrement) and HP/energy regeneration.
 -- Order: (1) sustained ability upkeep sorted alphabetically by ability id; (2) status tick and expiry via
@@ -443,8 +417,9 @@ function CharacterStats.AdvanceTurnStart(char)
     end
     table.sort(sustainedIds)
 
+    local effectiveSheet = ItemSystem.GetEffectiveSheet(char)
     for _, abilityId in ipairs(sustainedIds) do
-        local upkeep = AbilitySystem.GetSustainedUpkeep(char.sheet, abilityId)
+        local upkeep = AbilitySystem.GetSustainedUpkeep(effectiveSheet, abilityId)
         if char.energy >= upkeep then
             char.energy = char.energy - upkeep
         else

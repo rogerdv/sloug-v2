@@ -1,0 +1,47 @@
+The player chooses a class when starting the game. Each class has a set of abilities, each ability has levels that imprves it. Some abilities start at level 1, but more advanced abilities must be unlocked with ability points earned per level.
+
+Soldier: Long range fighter, uses a rifle, default attacks 4-5 tiles away. Rifle requires ammo
+This class is very item based: rifle can use different ammo types to cause fire damage or launch grenades
+Abilities:
+Bayonet: Close quarter range attack, causes bleeding 
+Burst: fires 3 bullets at same time, each one causing less damage. Bullets 2 and 3 have 30%-skill level and 40%-skill level chance to fail. Thus, skill increment reduces chance to fail in 1%.
+Headshot: causes 2x damage
+Heavy armor: Improves protection provided by cuirasses
+Firearms: Improves damage caused by firearms 
+
+Mage: this class is ability oriented
+Abilities
+Fireball
+Cold blast: a concentrated stream of ice shards that causes physical+cold damage on a single target
+Arcane shield
+Red ring of death: a ring of flames around caster, 1+1 per each 10 levels of skill tile radius
+Light armor: Improves protection provided by clothes and leather armor
+Wands: improves damage caused by wands
+Meteor: invokes a meteor that strikes a point causing physical+fire damage around 1+1 per each 10 levels of skill tile radius
+Blizzard: a rain of ice shards, location spell, 1+1 per each 10 levels of skill radius area
+Lightning bolt: lightnint damage, single target
+
+Monk
+Meditative punch. The monk channels his meditation through the fist, inflicting meditative damage
+Energetic aura: The monk emits energy damaging all surrounding enemies, 1 tile radius, increases 1 tile every 5 levels 
+Project energy: projects energy, striking enemies beyond melee range (2 tiles)
+Iron skin: passive, increases all damage resistances, except mental
+Balanced mind: resist mental attacks (like head kick from Mindkicker)
+Light armor: Improves protection provided by clothes and leather armor
+Close Quarter Combat: improves bare hand damage 
+
+Priest
+Versatile blessing: passive, increases damage resistances
+Hammer of God: passive: you are the hammer of God, doesnt matter which one. Increases damage 5% per level
+Light armor: Improves protection provided by clothes and leather armor
+Wands: improves damage caused by wands
+Smite: ranged attack inflicts divine damage
+Healing: Restores  hit points
+
+Illusionist
+Magic arrow: Causes normal damage, increases damage with level, range: 3 tiles
+Color explosion: Blinds target for 2 turns. Blind targets cant attack
+Paralize: target cant act for 3 turns
+Light armor: Improves protection provided by clothes and leather armor
+Wands: improves damage caused by wands
+Motion Blur: you look blurry and enemies have a harder time trying to hit you. Increases evasion

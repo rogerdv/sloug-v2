@@ -6,22 +6,23 @@
 --   map.minCol, map.maxCol: column bounds (0,0 is the map center)
 --   map.minRow, map.maxRow: row bounds
 --   map.x, map.y          : position of the map in the world (see sim/WorldLayout.lua)
+--   map.depth             : 1 for the initial layer, increasing downwards
 --   map.seed              : seed of this map, derived from the world seed
 --   map.cells             : cells indexed by "col:row"
 --   map.cellOrder         : cells as an array, in a stable order (use it to iterate)
 --   map.exits             : access points to other maps
 -- Cell:
 --   col, row              : offset coordinates
---   terrain               : "ground" | "water" | "hill"
---   elevation             : 0, 1 or 2
+--   terrain               : "ground" | "water"
+--   elevation             : 0 flat, 1 next to a hill center, 2 hill center
 --   walkable              : true if the tile can be reached from the map center
 --   decoration            : decoration id or nil
 --   exit                  : exit table or nil
 --   neighbors             : adjacent cells inside the map
 --   spawnTickets          : filled by the spawner component, used for cleanup
 -- Exit:
---   col, row              : border cell
---   side                  : side index 1..4 (see SIDE_NAMES)
+--   col, row              : cell of the exit (border, or inside for "down"/"up")
+--   side                  : side index 1..6 (see SIDE_NAMES)
 
 local Rng = require("Assets.Scripts.sim.Rng")
 local GridCoordinates = require("Assets.Scripts.Utils.GridCoordinates")
@@ -33,8 +34,8 @@ local RectMapGenerator = {}
 local EVEN_NEIGHBORS = { { 0, -1 }, { 0, 1 }, { -1, -1 }, { -1, 0 }, { 1, -1 }, { 1, 0 } }
 local ODD_NEIGHBORS = { { 0, -1 }, { 0, 1 }, { -1, 0 }, { -1, 1 }, { 1, 0 }, { 1, 1 } }
 
--- Map sides, clockwise from north (+Y).
-RectMapGenerator.SIDE_NAMES = { "north", "east", "south", "west" }
+-- Exit directions: map sides clockwise from north (+Y), then the two inner ones.
+RectMapGenerator.SIDE_NAMES = { "north", "east", "south", "west", "down", "up" }
 
 --- Key of a cell inside map.cells.
 -- @param col number: grid column
@@ -73,12 +74,16 @@ function RectMapGenerator.NeighborMap(map, exit)
         return map.x, map.y - 1
     elseif side == "east" then
         return map.x + 1, map.y
+    elseif side == "down" then
+        return map.x, map.y + WorldLayout.LAYER_STRIDE
+    elseif side == "up" then
+        return map.x, map.y - WorldLayout.LAYER_STRIDE
     end
     return map.x - 1, map.y
 end
 
---- Grid position where a traveller appears in the neighbor map: the border
--- opposite to the exit taken, keeping the coordinate along that border.
+--- Grid position where a traveller appears in the destination map. Border exits
+-- lead to the opposite border; "down" and "up" keep the same tile.
 -- The tile may not be walkable there; see HexMovement.FindStartCell.
 -- @param map table: destination map
 -- @param exit table: exit taken in the origin map (col, row, side)
@@ -91,6 +96,8 @@ function RectMapGenerator.ArrivalPosition(map, exit)
         return exit.col, map.maxRow
     elseif side == "east" then
         return map.minCol, exit.row
+    elseif side == "down" or side == "up" then
+        return exit.col, exit.row
     end
     return map.maxCol, exit.row
 end
@@ -178,20 +185,18 @@ end
 -- @param map table: map being generated
 -- @param rng table: random stream
 -- @param regions table: regions to paint
--- @param edgeChance number: chance to keep each tile of the outer ring
+-- @param edgeChance number: chance to keep each tile of a water region's outer ring
 local function paintRegions(map, rng, regions, edgeChance)
     for _, region in ipairs(regions) do
         for _, cell in ipairs(map.cellOrder) do
             local distance = RectMapGenerator.Distance(cell.col, cell.row, region.col, region.row)
-            if distance <= region.radius and (distance < region.radius or rng:Chance(edgeChance)) then
-                if region.kind == "water" then
+            if distance <= region.radius then
+                if region.kind == "hill" then
+                    -- Full height at the center, half on the adjacent tiles.
+                    cell.elevation = distance == 0 and 2 or 1
+                elseif distance < region.radius or rng:Chance(edgeChance) then
                     cell.terrain = "water"
                     cell.walkable = false
-                else
-                    cell.terrain = "hill"
-                    -- Only the center of a radius-2 hill is two levels high,
-                    -- so neighbors never differ by more than one level.
-                    cell.elevation = (region.radius >= 2 and distance == 0) and 2 or 1
                 end
             end
         end
@@ -257,8 +262,9 @@ end
 -- shared with the neighbor map, so the terrain adapts to them.
 -- @param map table: map being generated
 -- @param worldSeed number: seed of the game
-local function placeExits(map, worldSeed)
-    for _, exit in ipairs(WorldLayout.Exits(worldSeed, map.x, map.y, map)) do
+-- @param downChance number: probability that a map has a way down
+local function placeExits(map, worldSeed, downChance)
+    for _, exit in ipairs(WorldLayout.Exits(worldSeed, map.x, map.y, map, downChance)) do
         local cell = RectMapGenerator.GetCell(map, exit.col, exit.row)
         if not findReachable(map)[cell] then
             carvePath(map, cell)
@@ -322,7 +328,7 @@ end
 -- @param config table: values with the field names of Globals/MapConfig.lua
 -- @param decorations table: array of { id, weight, blocks }
 -- @param mapX number|nil: map column in the world, 0 when omitted
--- @param mapY number|nil: map row in the world, 0 when omitted
+-- @param mapY number|nil: packed map row (includes the depth), 0 when omitted
 -- @return table: the map (see the header of this file)
 function RectMapGenerator.Generate(config, decorations, mapX, mapY)
     local x, y = mapX or 0, mapY or 0
@@ -330,15 +336,16 @@ function RectMapGenerator.Generate(config, decorations, mapX, mapY)
     local rng = Rng.New(mapSeed)
     local map = createEmptyMap(config.MAP_WIDTH, config.MAP_HEIGHT, mapSeed)
     map.x, map.y = x, y
+    map.depth = WorldLayout.Depth(y)
 
     local regions = {}
     placeRegions(map, rng, regions, "water", config.WATER_REGIONS,
         config.WATER_MIN_RADIUS, config.WATER_MAX_RADIUS)
     placeRegions(map, rng, regions, "hill", config.HILL_REGIONS,
-        config.HILL_MIN_RADIUS, config.HILL_MAX_RADIUS)
+        1, 1)
     paintRegions(map, rng, regions, config.EDGE_FILL_CHANCE)
 
-    placeExits(map, config.MAP_SEED)
+    placeExits(map, config.MAP_SEED, config.DOWN_EXIT_CHANCE)
     closeUnreachable(map)
     placeDecorations(map, rng, decorations, config.DECORATION_CHANCE)
 

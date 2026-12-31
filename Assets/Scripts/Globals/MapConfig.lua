@@ -17,11 +17,11 @@ local MapConfig = {
     WATER_MAX_RADIUS = 2,
 
     HILL_REGIONS = 10,    -- each hill is a raised tile plus its six neighbors
-    HILL_MIN_RADIUS = 1,
-    HILL_MAX_RADIUS = 2,
 
     EDGE_FILL_CHANCE = 0.6, -- chance to keep each outer-ring tile of a region of water (irregular shores)
 
+
+    DOWN_EXIT_CHANCE = 0.5, -- chance for a map to have a way down inside it
     DECORATION_CHANCE = 0.1, -- chance for a land tile to receive a decoration
 }
 

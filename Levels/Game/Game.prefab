@@ -383,8 +383,7 @@
                                 {
                                     "$type": "AzFramework::ScriptPropertyString",
                                     "id": 3409365304,
-                                    "name": "AbilityHotbar",
-                                    "value": ""
+                                    "name": "AbilityHotbar"
                                 },
                                 {
                                     "$type": "AzFramework::ScriptPropertyGenericClass",
@@ -617,6 +616,178 @@
                 }
             }
         },
+        "Entity_[2000000000001]": {
+            "Id": "Entity_[2000000000001]",
+            "Name": "GameDirector",
+            "Components": {
+                "EditorDisabledCompositionComponent": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 1910000000000000001
+                },
+                "EditorEntityIconComponent": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 1910000000000000002
+                },
+                "EditorEntitySortComponent": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 1910000000000000003
+                },
+                "EditorInspectorComponent": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 1910000000000000004
+                },
+                "EditorLockComponent": {
+                    "$type": "EditorLockComponent",
+                    "Id": 1910000000000000005
+                },
+                "EditorOnlyEntityComponent": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 1910000000000000006
+                },
+                "EditorPendingCompositionComponent": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 1910000000000000007
+                },
+                "EditorVisibilityComponent": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 1910000000000000008
+                },
+                "ScriptEditorComponent": {
+                    "$type": "ScriptEditorComponent",
+                    "Id": 1910000000000000009,
+                    "ScriptComponent": {
+                        "Properties": {
+                            "Properties": [
+                                {
+                                    "$type": "AzFramework::ScriptPropertyGenericClass",
+                                    "id": 1656605526,
+                                    "name": "ActorEventsAsset",
+                                    "value": {
+                                        "$type": "ScriptEventsAssetRef",
+                                        "value": {
+                                            "Asset": {
+                                                "assetId": {
+                                                    "guid": "{599E76F7-F03C-5A6E-9FD7-138F82AA8F5E}"
+                                                },
+                                                "assetHint": "assets/scriptevents/actorevents.scriptevents"
+                                            }
+                                        }
+                                    }
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyNumber",
+                                    "id": 3826275799,
+                                    "name": "MinSpawnDistance",
+                                    "value": 5.0
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyNumber",
+                                    "id": 4275996229,
+                                    "name": "MindkickerCount",
+                                    "value": 2.0
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyGenericClass",
+                                    "id": 58410837,
+                                    "name": "MindkickerPrefab",
+                                    "value": {
+                                        "$type": "AzFramework::Scripts::SpawnableScriptAssetRef",
+                                        "value": {
+                                            "asset": {
+                                                "assetId": {
+                                                    "guid": "{593E8F82-84A7-5C45-AD5B-F68CDD963A0B}",
+                                                    "subId": 158633928
+                                                },
+                                                "assetHint": "prefabs/npcs/npc_mindkicker.spawnable"
+                                            }
+                                        }
+                                    }
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyString",
+                                    "id": 1270400339,
+                                    "name": "PlayerClassId",
+                                    "value": "mage"
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyGenericClass",
+                                    "id": 996332466,
+                                    "name": "PlayerEntity",
+                                    "value": {
+                                        "$type": "EntityId",
+                                        "value": "Entity_[14996888164760]"
+                                    }
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyGenericClass",
+                                    "id": 255089272,
+                                    "name": "PlayerEventsAsset",
+                                    "value": {
+                                        "$type": "ScriptEventsAssetRef",
+                                        "value": {
+                                            "Asset": {
+                                                "assetId": {
+                                                    "guid": "{679A0A08-5E8C-54AD-8623-0DBD960261B3}"
+                                                },
+                                                "assetHint": "assets/scriptevents/playerevents.scriptevents"
+                                            }
+                                        }
+                                    }
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyNumber",
+                                    "id": 1149756166,
+                                    "name": "Seed",
+                                    "value": 12345.0
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyNumber",
+                                    "id": 664066497,
+                                    "name": "SpikyCount",
+                                    "value": 4.0
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyGenericClass",
+                                    "id": 3916909107,
+                                    "name": "SpikyPrefab",
+                                    "value": {
+                                        "$type": "AzFramework::Scripts::SpawnableScriptAssetRef",
+                                        "value": {
+                                            "asset": {
+                                                "assetId": {
+                                                    "guid": "{60308730-48F8-5CEF-8E52-3D1E9583BDEE}",
+                                                    "subId": 1330693206
+                                                },
+                                                "assetHint": "prefabs/npcs/npc_spiky.spawnable"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        },
+                        "Script": {
+                            "assetId": {
+                                "guid": "{0D06562F-C4AA-5F36-805D-F217F6EBE783}",
+                                "subId": 1
+                            },
+                            "assetHint": "assets/scripts/gamedirector.luac"
+                        }
+                    },
+                    "ScriptAsset": {
+                        "assetId": {
+                            "guid": "{0D06562F-C4AA-5F36-805D-F217F6EBE783}",
+                            "subId": 1
+                        },
+                        "assetHint": "assets/scripts/gamedirector.luac"
+                    }
+                },
+                "TransformComponent": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 1910000000000000010,
+                    "Parent Entity": "Entity_[1146574390643]"
+                }
+            }
+        },
         "Entity_[34814797176623]": {
             "Id": "Entity_[34814797176623]",
             "Name": "GameUI",
@@ -781,6 +952,40 @@
                                 },
                                 {
                                     "$type": "AzFramework::ScriptPropertyGenericClass",
+                                    "id": 1019000896,
+                                    "name": "ExitDown",
+                                    "value": {
+                                        "$type": "AzFramework::Scripts::SpawnableScriptAssetRef",
+                                        "value": {
+                                            "asset": {
+                                                "assetId": {
+                                                    "guid": "{1E6CCAAF-BAFB-596A-BF8C-0607CE37AFA6}",
+                                                    "subId": 1396651129
+                                                },
+                                                "assetHint": "prefabs/door.spawnable"
+                                            }
+                                        }
+                                    }
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyGenericClass",
+                                    "id": 935465166,
+                                    "name": "ExitUp",
+                                    "value": {
+                                        "$type": "AzFramework::Scripts::SpawnableScriptAssetRef",
+                                        "value": {
+                                            "asset": {
+                                                "assetId": {
+                                                    "guid": "{1E6CCAAF-BAFB-596A-BF8C-0607CE37AFA6}",
+                                                    "subId": 1396651129
+                                                },
+                                                "assetHint": "prefabs/door.spawnable"
+                                            }
+                                        }
+                                    }
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyGenericClass",
                                     "id": 2819465203,
                                     "name": "Grass",
                                     "value": {
@@ -833,23 +1038,6 @@
                                     "$type": "AzFramework::ScriptPropertyGenericClass",
                                     "id": 2753531414,
                                     "name": "TileGround",
-                                    "value": {
-                                        "$type": "AzFramework::Scripts::SpawnableScriptAssetRef",
-                                        "value": {
-                                            "asset": {
-                                                "assetId": {
-                                                    "guid": "{AD394C99-FEF6-5BCC-BC6C-D61FCEA3F9FC}",
-                                                    "subId": 2293084194
-                                                },
-                                                "assetHint": "prefabs/hexagontilegreen.spawnable"
-                                            }
-                                        }
-                                    }
-                                },
-                                {
-                                    "$type": "AzFramework::ScriptPropertyGenericClass",
-                                    "id": 1227511986,
-                                    "name": "TileHill",
                                     "value": {
                                         "$type": "AzFramework::Scripts::SpawnableScriptAssetRef",
                                         "value": {
@@ -1001,178 +1189,6 @@
                 "TransformComponent": {
                     "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
                     "Id": 1823705351914183206,
-                    "Parent Entity": "Entity_[1146574390643]"
-                }
-            }
-        },
-        "Entity_[2000000000001]": {
-            "Id": "Entity_[2000000000001]",
-            "Name": "GameDirector",
-            "Components": {
-                "EditorDisabledCompositionComponent": {
-                    "$type": "EditorDisabledCompositionComponent",
-                    "Id": 1910000000000000001
-                },
-                "EditorEntityIconComponent": {
-                    "$type": "EditorEntityIconComponent",
-                    "Id": 1910000000000000002
-                },
-                "EditorEntitySortComponent": {
-                    "$type": "EditorEntitySortComponent",
-                    "Id": 1910000000000000003
-                },
-                "EditorInspectorComponent": {
-                    "$type": "EditorInspectorComponent",
-                    "Id": 1910000000000000004
-                },
-                "EditorLockComponent": {
-                    "$type": "EditorLockComponent",
-                    "Id": 1910000000000000005
-                },
-                "EditorOnlyEntityComponent": {
-                    "$type": "EditorOnlyEntityComponent",
-                    "Id": 1910000000000000006
-                },
-                "EditorPendingCompositionComponent": {
-                    "$type": "EditorPendingCompositionComponent",
-                    "Id": 1910000000000000007
-                },
-                "EditorVisibilityComponent": {
-                    "$type": "EditorVisibilityComponent",
-                    "Id": 1910000000000000008
-                },
-                "ScriptEditorComponent": {
-                    "$type": "ScriptEditorComponent",
-                    "Id": 1910000000000000009,
-                    "ScriptComponent": {
-                        "Properties": {
-                            "Properties": [
-                                {
-                                    "$type": "AzFramework::ScriptPropertyGenericClass",
-                                    "id": 1656605526,
-                                    "name": "ActorEventsAsset",
-                                    "value": {
-                                        "$type": "ScriptEventsAssetRef",
-                                        "value": {
-                                            "Asset": {
-                                                "assetId": {
-                                                    "guid": "{599E76F7-F03C-5A6E-9FD7-138F82AA8F5E}"
-                                                },
-                                                "assetHint": "assets/scriptevents/actorevents.scriptevents"
-                                            }
-                                        }
-                                    }
-                                },
-                                {
-                                    "$type": "AzFramework::ScriptPropertyNumber",
-                                    "id": 3826275799,
-                                    "name": "MinSpawnDistance",
-                                    "value": 5
-                                },
-                                {
-                                    "$type": "AzFramework::ScriptPropertyNumber",
-                                    "id": 4275996229,
-                                    "name": "MindkickerCount",
-                                    "value": 2
-                                },
-                                {
-                                    "$type": "AzFramework::ScriptPropertyGenericClass",
-                                    "id": 58410837,
-                                    "name": "MindkickerPrefab",
-                                    "value": {
-                                        "$type": "AzFramework::Scripts::SpawnableScriptAssetRef",
-                                        "value": {
-                                            "asset": {
-                                                "assetId": {
-                                                    "guid": "{593E8F82-84A7-5C45-AD5B-F68CDD963A0B}",
-                                                    "subId": 158633928
-                                                },
-                                                "assetHint": "prefabs/npcs/npc_mindkicker.spawnable"
-                                            }
-                                        }
-                                    }
-                                },
-                                {
-                                    "$type": "AzFramework::ScriptPropertyString",
-                                    "id": 1270400339,
-                                    "name": "PlayerClassId",
-                                    "value": "mage"
-                                },
-                                {
-                                    "$type": "AzFramework::ScriptPropertyGenericClass",
-                                    "id": 996332466,
-                                    "name": "PlayerEntity",
-                                    "value": {
-                                        "$type": "EntityId",
-                                        "value": "Entity_[14996888164760]"
-                                    }
-                                },
-                                {
-                                    "$type": "AzFramework::ScriptPropertyGenericClass",
-                                    "id": 255089272,
-                                    "name": "PlayerEventsAsset",
-                                    "value": {
-                                        "$type": "ScriptEventsAssetRef",
-                                        "value": {
-                                            "Asset": {
-                                                "assetId": {
-                                                    "guid": "{679A0A08-5E8C-54AD-8623-0DBD960261B3}"
-                                                },
-                                                "assetHint": "assets/scriptevents/playerevents.scriptevents"
-                                            }
-                                        }
-                                    }
-                                },
-                                {
-                                    "$type": "AzFramework::ScriptPropertyNumber",
-                                    "id": 1149756166,
-                                    "name": "Seed",
-                                    "value": 12345
-                                },
-                                {
-                                    "$type": "AzFramework::ScriptPropertyNumber",
-                                    "id": 664066497,
-                                    "name": "SpikyCount",
-                                    "value": 4
-                                },
-                                {
-                                    "$type": "AzFramework::ScriptPropertyGenericClass",
-                                    "id": 3916909107,
-                                    "name": "SpikyPrefab",
-                                    "value": {
-                                        "$type": "AzFramework::Scripts::SpawnableScriptAssetRef",
-                                        "value": {
-                                            "asset": {
-                                                "assetId": {
-                                                    "guid": "{60308730-48F8-5CEF-8E52-3D1E9583BDEE}",
-                                                    "subId": 1330693206
-                                                },
-                                                "assetHint": "prefabs/npcs/npc_spiky.spawnable"
-                                            }
-                                        }
-                                    }
-                                }
-                            ]
-                        },
-                        "Script": {
-                            "assetId": {
-                                "guid": "{0D06562F-C4AA-5F36-805D-F217F6EBE783}",
-                                "subId": 1
-                            },
-                            "assetHint": "assets/scripts/gamedirector.luac"
-                        }
-                    },
-                    "ScriptAsset": {
-                        "assetId": {
-                            "guid": "{0D06562F-C4AA-5F36-805D-F217F6EBE783}",
-                            "subId": 1
-                        },
-                        "assetHint": "assets/scripts/gamedirector.luac"
-                    }
-                },
-                "TransformComponent": {
-                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
-                    "Id": 1910000000000000010,
                     "Parent Entity": "Entity_[1146574390643]"
                 }
             }

@@ -15,12 +15,17 @@
 -- while preserving player progression.
 
 local MapConfig = require("Assets.Scripts.Globals.MapConfig")
+local SpawnableAsset = require("Assets.Scripts.Globals.SpawnableAsset")
 local Decorations = require("Assets.Scripts.data.Decorations")
 local Classes = require("Assets.Scripts.data.Classes")
+local NpcTypes = require("Assets.Scripts.data.NpcTypes")
 local GridCoordinates = require("Assets.Scripts.Utils.GridCoordinates")
 local RectMapGenerator = require("Assets.Scripts.sim.RectMapGenerator")
 local HexMovement = require("Assets.Scripts.sim.HexMovement")
 local CharacterStats = require("Assets.Scripts.sim.CharacterStats")
+local ItemSystem = require("Assets.Scripts.sim.ItemSystem")
+local Inventory = require("Assets.Scripts.sim.Inventory")
+local Items = require("Assets.Scripts.data.Items")
 local TurnSimulator = require("Assets.Scripts.sim.TurnSimulator")
 
 local GameDirector = {
@@ -51,15 +56,15 @@ local GameDirector = {
         },
         SpikyCount = {
             default = 4,
-            description = "Number of spiky NPCs spawned on each map",
+            description = "Spiky selection weight per wave (both weights zero disables waves)",
         },
         MindkickerCount = {
             default = 2,
-            description = "Number of mindkicker NPCs spawned on each map",
+            description = "Mindkicker selection weight per wave",
         },
         MinSpawnDistance = {
             default = 5,
-            description = "Minimum hex distance from the map start cell to initial NPC spawns",
+            description = "Preferred minimum hex distance from the player for every wave",
         },
         Seed = {
             default = 12345,
@@ -127,7 +132,9 @@ local function carryOverPlayerProgression(prevPlayer, newPlayer)
     newPlayer.baseAttributes = deepCopy(prevPlayer.baseAttributes)
     newPlayer.xp = math.max(0, prevPlayer.xp or 0)
     newPlayer.ammo = math.max(0, prevPlayer.ammo or 0)
-    CharacterStats.Recalculate(newPlayer)
+    -- Preserve inventory, equipment and default weapon across map transitions.
+    ItemSystem.CopyItemsBetweenCharacters(prevPlayer, newPlayer)
+    ItemSystem.RefreshCharacter(newPlayer)
     if prevPlayer.alive ~= false then
         newPlayer.alive = true
         newPlayer.hp = math.max(1, math.min(prevPlayer.hp or newPlayer.derived.maxHp, newPlayer.derived.maxHp))
@@ -183,6 +190,7 @@ function GameDirector:OnActivate()
     self.warningsIssued = {}
     self.spawnHandlers = {} -- ticketId -> { handler, ticket, actorId, generation }
     self.npcTickets = {} -- actorId -> EntitySpawnTicket (spawned NPCs)
+    self.resolvedNpcPrefabs = {} -- npcType -> SpawnableScriptAssetRef resolved from NpcTypes prefab paths
     self.actorIdToEntity = {}
     self.entityToActorId = {}
     self.mapX = 0
@@ -268,6 +276,18 @@ function GameDirector:OnActivate()
         SpendAbilityRequest = function(handler, abilityId)
             return controller:OnSpendAbilityRequest(abilityId)
         end,
+        --- Handle an inventory action from the player.
+        -- @param handler table: bus handler (unused)
+        -- @param revision number: inventory snapshot version
+        -- @param action string: equip, unequip, use, throw, drop or ammo
+        -- @param index number: inventory position
+        -- @param slot string: equipment slot or empty for automatic selection
+        -- @param count number: drop quantity, zero for the entire stack
+        -- @param col number: target column
+        -- @param row number: target row
+        InventoryRequest = function(handler, revision, action, index, slot, count, col, row)
+            return controller:OnInventoryRequest(revision, action, index, slot, count, col, row)
+        end,
         --- Receives an end-turn request from PlayerEvents.
         -- @param handler table: handler table (unused)
         -- @return nil
@@ -319,6 +339,7 @@ function GameDirector:OnDeactivate()
     self.playerEntity = nil
     self.actorIdToEntity = nil
     self.entityToActorId = nil
+    self.resolvedNpcPrefabs = nil
     self.warningsIssued = nil
 end
 
@@ -338,7 +359,13 @@ end
 --- Creates a fresh deterministic simulation state for (mapX, mapY) and binds the player mapping.
 -- @param mapX number: world map column
 -- @param mapY number: world map row
-function GameDirector:CreateSimulationState(mapX, mapY)
+-- @param col number|nil: column where the player appears (map center when omitted)
+-- @param row number|nil: row where the player appears
+function GameDirector:CreateSimulationState(mapX, mapY, col, row)
+    local playerStart = nil
+    if type(col) == "number" and type(row) == "number" then
+        playerStart = { col = col, row = row }
+    end
     local roster = {
         { npcType = "spiky", count = self.spikyCount },
         { npcType = "mindkicker", count = self.mindkickerCount },
@@ -351,6 +378,8 @@ function GameDirector:CreateSimulationState(mapX, mapY)
         seed = self.seed,
         map = RectMapGenerator.Generate(MapConfig, Decorations, mapX, mapY),
         roster = roster,
+        waves = true,
+        playerStart = playerStart,
         minSpawnDistance = self.minSpawnDistance,
     })
     self.actorIdToEntity = {}
@@ -414,12 +443,115 @@ function GameDirector:SendPlayerStats()
         orDefault(player.energy, 0), orDefault(derived.maxEnergy, 0),
         orDefault(sheet.level, 1), orDefault(player.xp, 0),
         orDefault(sheet.attributePoints, 0), orDefault(sheet.abilityPoints, 0))
+    self:SendInventory(player)
 end
 
---- Returns the SpawnableScriptAssetRef property for an NPC type, or nil when unknown.
+--- Send a fresh snapshot using only primitive fields. An index belongs to one revision.
+-- @param player table: simulation character
+function GameDirector:SendInventory(player)
+    self.inventoryRevision = (self.inventoryRevision or 0) + 1
+    local inventory = player.inventory
+    if not self:SendActorEvent("InventoryReset", self.playerEntity, self.inventoryRevision,
+        Inventory.GetTotalWeight(inventory), Inventory.GetWeightLimit(inventory, player)) then
+        return
+    end
+    local equipped = {}
+    for _, slot in ipairs(Items.Slots) do
+        local item = player.equipment[slot]
+        if item then
+            equipped[item] = slot
+        end
+    end
+    for index, item in ipairs(inventory.items) do
+        self:SendActorEvent("InventoryEntry", self.playerEntity, self.inventoryRevision,
+            index, item.definitionId, item.name, item.tier, item.rarity,
+            Inventory.GetItemCount(item), item.weight, item.price, equipped[item] or "")
+    end
+end
+
+--- Validate the inventory snapshot before resolving indices that may have shifted.
+-- @param revision number: snapshot version
+-- @param action string: requested operation
+-- @param index number: one-based inventory position
+-- @param slot string: requested equipment slot
+-- @param count number: units to drop, zero for the entire stack
+-- @param col number: target column
+-- @param row number: target row
+function GameDirector:OnInventoryRequest(revision, action, index, slot, count, col, row)
+    if not self:CanHandleRequests() then
+        return
+    end
+    local state = self.state
+    if revision ~= self.inventoryRevision then
+        self:SendInventory(state.actors[state.playerId])
+        self:SendActorEvent("ActionRejected", self.playerEntity, "Inventory changed")
+        return
+    end
+    if slot == "" then slot = nil end
+    if count == 0 then count = nil end
+    local result
+    if action == "equip" then
+        result = TurnSimulator.PlayerEquipItem(state, index, slot)
+    elseif action == "unequip" then
+        result = TurnSimulator.PlayerUnequipItem(state, slot)
+    elseif action == "ammo" then
+        result = TurnSimulator.PlayerSelectAmmo(state, index)
+    elseif action == "drop" then
+        result = TurnSimulator.PlayerDropItem(state, index, count)
+    elseif action == "use" then
+        result = TurnSimulator.PlayerUseItemOnSelf(state, index)
+    elseif action == "throw" then
+        result = TurnSimulator.PlayerUseItemOnCell(state, index, col, row)
+    else
+        result = { ok = false, reason = "Unknown inventory action" }
+    end
+    self:HandleResult(result)
+end
+
+--- Resolves the prefab path declared in NpcTypes[npcType].prefab when it is configured.
+-- Normalizes source .prefab paths to product .spawnable paths and resolves them through the asset
+-- catalog; failures warn once and return nil so GetPrefabAssetForType can fall back to the legacy
+-- SpikyPrefab/MindkickerPrefab properties.
+-- @param npcType string: NPC type id from data/NpcTypes.lua
+-- @return userdata or nil: resolved SpawnableScriptAssetRef, or nil when no path configured/failed
+function GameDirector:ResolveConfiguredNpcPrefab(npcType)
+    local definition = NpcTypes[npcType]
+    if definition == nil then
+        return nil
+    end
+    local prefabPath = definition.prefab
+    if type(prefabPath) ~= "string" or prefabPath == "" then
+        return nil
+    end
+
+    self.resolvedNpcPrefabs = self.resolvedNpcPrefabs or {}
+    local cached = self.resolvedNpcPrefabs[npcType]
+    if cached ~= nil then
+        return cached
+    end
+
+    local asset, productPath, reason = SpawnableAsset.ResolvePrefab(prefabPath)
+    if asset == nil then
+        self:WarnOnce("NpcPrefab." .. tostring(npcType),
+            "GameDirector: cannot resolve prefab '" .. tostring(prefabPath) .. "' for NPC type '"
+            .. tostring(npcType) .. "' (catalog path '" .. tostring(productPath) .. "': "
+            .. tostring(reason) .. "); using legacy GameDirector prefab property")
+        return nil
+    end
+    self.resolvedNpcPrefabs[npcType] = asset
+    return asset
+end
+
+--- Returns the SpawnableScriptAssetRef for an NPC type, preferring NpcTypes[npcType].prefab.
+-- Falls back to the SpikyPrefab/MindkickerPrefab properties when the configured path is empty or
+-- could not be resolved (for example before Asset Processor compiles the prefab to .spawnable).
 -- @param npcType string: NPC type id ("spiky" or "mindkicker")
--- @return any: SpawnableScriptAssetRef property value or nil
+-- @return any: SpawnableScriptAssetRef value or nil when unknown
 function GameDirector:GetPrefabAssetForType(npcType)
+    local configured = self:ResolveConfiguredNpcPrefab(npcType)
+    if configured ~= nil then
+        return configured
+    end
     if npcType == "spiky" then
         return self.spikyPrefab
     elseif npcType == "mindkicker" then
@@ -451,9 +583,9 @@ function GameDirector:SpawnNpc(npc)
     end
 
     local asset = self:GetPrefabAssetForType(npc.npcType)
-    if asset == nil then
+    if not SpawnableAsset.IsAssetRefValid(asset) then
         self:WarnOnce("Prefab." .. tostring(npc.npcType),
-            "GameDirector: missing spawnable prefab for NPC type '" .. tostring(npc.npcType) .. "'")
+            "GameDirector: missing or invalid spawnable prefab for NPC type '" .. tostring(npc.npcType) .. "'")
         return
     end
 
@@ -479,6 +611,8 @@ function GameDirector:SpawnNpc(npc)
     local connection = SpawnableScriptNotificationsBus.Connect(handlerTable, ticketId)
     self.spawnHandlers[ticketId] = {
         handler = connection,
+        -- ScriptContext caches callbacks weakly. Keep the Lua listener alive until disconnect.
+        listener = handlerTable,
         ticket = ticket,
         actorId = npc.id,
         generation = self.mapGeneration,
@@ -508,52 +642,13 @@ end
 -- @param entityList table: spawned entity ids delivered by SpawnableScriptNotificationsBus
 -- @return EntityId or nil: entity holding NpcController (or best fallback when bus is unavailable)
 function GameDirector:ResolveNpcRootEntity(entityList)
-    if entityList == nil then
-        return nil
+    local rootEntity, usedFallback = SpawnableAsset.ResolveRootEntity(entityList)
+    if usedFallback then
+        -- Fallback when the parent hierarchy cannot be queried: entityList[1] is the ContainerEntity.
+        self:WarnOnce("NpcRootFallback",
+            "GameDirector: resolving NPC controller entity without TransformBus parent hierarchy")
     end
-
-    local entities = {}
-    for _, ent in ipairs(entityList) do
-        if isValidEntity(ent) then
-            entities[#entities + 1] = ent
-        end
-    end
-    if #entities == 0 then
-        return nil
-    end
-    if #entities == 1 then
-        return entities[1]
-    end
-
-    if TransformBus ~= nil and TransformBus.Event ~= nil and TransformBus.Event.GetParentId ~= nil then
-        local inList = {}
-        local parents = {}
-        for _, ent in ipairs(entities) do
-            local key = tostring(ent)
-            inList[key] = true
-            parents[key] = TransformBus.Event.GetParentId(ent)
-        end
-
-        local candidates = {}
-        for _, ent in ipairs(entities) do
-            local parent = parents[tostring(ent)]
-            if isValidEntity(parent) and inList[tostring(parent)] then
-                local grandParent = TransformBus.Event.GetParentId(parent)
-                if not (isValidEntity(grandParent) and inList[tostring(grandParent)]) then
-                    candidates[#candidates + 1] = ent
-                end
-            end
-        end
-
-        if #candidates == 1 then
-            return candidates[1]
-        end
-    end
-
-    -- Fallback when the parent hierarchy cannot be queried: entityList[1] is the ContainerEntity.
-    self:WarnOnce("NpcRootFallback",
-        "GameDirector: resolving NPC controller entity without TransformBus parent hierarchy")
-    return entities[2] or entities[1]
+    return rootEntity
 end
 
 --- Handles SpawnableScriptNotificationsBus.OnSpawn for one tracked ticket.
@@ -663,7 +758,9 @@ end
 function GameDirector:HandleSimulationEvents(events)
     for _, ev in ipairs(events or {}) do
         local kind = ev.type
-        if kind == "moved" then
+        if kind == "npcSpawned" then
+            self:SpawnNpc(self.state.actors[ev.actorId])
+        elseif kind == "moved" then
             local char = self.state.actors[ev.actorId]
             local isPlayer = char ~= nil and char.isPlayer == true or (char == nil and ev.isPlayer == true)
             local entity = self.actorIdToEntity[ev.actorId]
@@ -813,12 +910,15 @@ function GameDirector:MapEntered(mapX, mapY, col, row)
     end
 
     local prevPlayer = nil
+    local itemRng = self.state and self.state.itemRng
     if self.state ~= nil then
         prevPlayer = self.state.actors[self.state.playerId]
     end
 
     self:DespawnAllTickets()
-    self:CreateSimulationState(mapX, mapY)
+    self:CreateSimulationState(mapX, mapY, col, row)
+    -- Travel starts a new encounter but must not restart the loot sequence.
+    self.state.itemRng = itemRng or self.state.itemRng
 
     local player = self.state.actors[self.state.playerId]
     local targetCell = nil

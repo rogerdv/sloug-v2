@@ -1,0 +1,33 @@
+The player character has: 
+A class, which gives a predetermined set of abilities. 
+
+Players and NPCs have attributes:
+Base atttributes: Strength, Dexterity, Intelligence and Constitution.
+ - Strenght affects carry weight: Total inventory weight= Str*20, hit points, and melee weapon damage (define formula)
+ 
+ - Dexterity helps to evade attacks (define formulas) and casted abilities.
+
+ - Intelligence affects Energy point and energy regeeration per turn: Total energy=Intelligence * 3, Energy regeneration per turn =  Intelligence/3, and spell damage (define formula). Can also help to resist mental attacks
+
+ - Constitution determines hit points: Total hit points= Constitution * 5 + Strenght * 2, hit point regen rate=Constitution/2
+
+Carry weight, regenreation rates, hit points and energy points are called "derived attributes" and must be recalculated for each entity
+
+By killing monsters the player gain experience and levels. Each level gives one attribute point and one ability point to improve or unlock one ability
+
+NPCs have no class, but they have a type: human, goblin, etc, which acts as a sort of category for similar NPCs. As the player, they have a set of abilities with its corresponding levels
+
+Player ranks:
+Newbie: from level 1 to 9
+Initiate: level 10 to 19
+Enthusiast player: 20-29
+Master: 30-49
+Epic: 50-69
+Legendary: 70-99
+God: 100-149
+you have no life: 150
+
+Titles
+Titles are useless but they look good on your CV
+Slayer
+God killer

@@ -10,11 +10,12 @@ local MapSpawner = {
         MapEventsAsset = { default = ScriptEventsAssetRef(), description = "MapEvents.scriptevents, used to receive LoadMap" },
         TileGround = { default = SpawnableScriptAssetRef(), description = "Normal tile prefab" },
         TileWater = { default = SpawnableScriptAssetRef(), description = "Water tile prefab" },
-        TileHill = { default = SpawnableScriptAssetRef(), description = "Elevated tile prefab" },
         Tree = { default = SpawnableScriptAssetRef(), description = "Tree prefab" },
         Rock = { default = SpawnableScriptAssetRef(), description = "Rock prefab" },
         Grass = { default = SpawnableScriptAssetRef(), description = "Grass prefab" },
-        Exit = { default = SpawnableScriptAssetRef(), description = "Access point prefab" },
+        Exit = { default = SpawnableScriptAssetRef(), description = "Border access point prefab" },
+        ExitDown = { default = SpawnableScriptAssetRef(), description = "Way down prefab (inside the map)" },
+        ExitUp = { default = SpawnableScriptAssetRef(), description = "Way up prefab (inside the map)" },
     }
 }
 
@@ -22,11 +23,12 @@ local MapSpawner = {
 local PREFAB_PROPERTIES = {
     ground = "TileGround",
     water = "TileWater",
-    hill = "TileHill",
     tree = "Tree",
     rock = "Rock",
     grass = "Grass",
     exit = "Exit",
+    down = "ExitDown",
+    up = "ExitUp",
 }
 
 -- Side name -> yaw of the exit prefab, in degrees (north = +Y, east = +X).
@@ -48,7 +50,7 @@ end
 
 --- Replaces the current map with another one of the world (MapEvents).
 -- @param mapX number: map column in the world
--- @param mapY number: map row in the world
+-- @param mapY number: packed map row (includes the depth)
 -- @return boolean: true, so the caller knows a spawner handled the request
 function MapSpawner:LoadMap(mapX, mapY)
     self:CleanupMap()
@@ -109,7 +111,8 @@ function MapSpawner:SpawnMap()
         if cell.exit then
             -- Face the side of the map the exit leads to.
             local sideName = RectMapGenerator.SIDE_NAMES[cell.exit.side]
-            self:SpawnOnCell(cell, "exit", "exit", top, EXIT_YAW[sideName] or 0.0)
+            local prefabKey = (sideName == "down" or sideName == "up") and sideName or "exit"
+            self:SpawnOnCell(cell, "exit", prefabKey, top, EXIT_YAW[sideName] or 0.0)
         end
     end
 end

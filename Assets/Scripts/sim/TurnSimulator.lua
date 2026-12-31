@@ -42,6 +42,8 @@ local AbilitySystem = require("Assets.Scripts.sim.AbilitySystem")
 local CharacterStats = require("Assets.Scripts.sim.CharacterStats")
 local CombatSystem = require("Assets.Scripts.sim.CombatSystem")
 local HexMovement = require("Assets.Scripts.sim.HexMovement")
+local Inventory = require("Assets.Scripts.sim.Inventory")
+local ItemSystem = require("Assets.Scripts.sim.ItemSystem")
 local RectMapGenerator = require("Assets.Scripts.sim.RectMapGenerator")
 local Rng = require("Assets.Scripts.sim.Rng")
 local GridCoordinates = require("Assets.Scripts.Utils.GridCoordinates")
@@ -50,6 +52,8 @@ local TurnSimulator = {}
 
 TurnSimulator.DEFAULT_MIN_SPAWN_DISTANCE = 5 -- Default minimum hex distance from player for initial NPC spawns
 TurnSimulator.NEXT_ID_START = 2               -- First NPC actor id (player is always id 1)
+TurnSimulator.DEFAULT_LOOT_CHANCE = 0.35      -- Chance that a slain NPC drops one generated item
+TurnSimulator.LOOT_STREAM_SALT = 7919         -- Salt hashed into the seed of the separate item RNG stream
 
 --- Builds the default spawn roster ({ npcType, count }) when opts.roster is not given.
 -- Constructed inside a function so no mutable table lives at module scope.
@@ -201,11 +205,12 @@ local function advanceNpcPhaseAndNextRound(state, events)
         state.turnNumber = state.turnNumber + 1
         state.phase = "player"
         startTurnFor(state, player, events)
+        TurnSimulator.UpdateWaves(state, events)
     end
 end
 
---- Places initial NPCs deterministically on walkable, unoccupied map cells.
--- Uses a single random starting offset in map's walkable list drawn from state.rng (seeded by opts.seed),
+--- Places NPCs deterministically on walkable, unoccupied map cells.
+-- Uses a single random starting offset in the map's walkable list,
 -- then scans cyclically in cellOrder order with three relaxation passes: >= minSpawnDistance from player,
 -- then >= 2, then any unoccupied walkable cell. NPC positions are written to char.col and char.row, which
 -- are the single source of truth for GameDirector's visual spawning.
@@ -215,7 +220,7 @@ end
 local function placeNpcs(state, npcs, minSpawnDistance)
     local walkable = {}
     for _, cell in ipairs(state.map.cellOrder or {}) do
-        if cell.walkable == true then
+        if cell.walkable == true and not (state.waves and cell.exit) then
             walkable[#walkable + 1] = cell
         end
     end
@@ -226,14 +231,16 @@ local function placeNpcs(state, npcs, minSpawnDistance)
     local occupied = {}
     local player = state.actors[state.playerId]
     occupied[RectMapGenerator.Key(player.col, player.row)] = true
-    for _, npc in ipairs(npcs) do
-        if not npc._needsPlacement and npc.col ~= nil and npc.row ~= nil
+    for _, id in ipairs(state.actorOrder) do
+        local npc = state.actors[id]
+        if npc.alive and not npc._needsPlacement and npc.col ~= nil and npc.row ~= nil
             and (npc.col ~= player.col or npc.row ~= player.row) then
             occupied[RectMapGenerator.Key(npc.col, npc.row)] = true
         end
     end
 
-    local cursor = state.rng:Int(1, #walkable)
+    local rng = state.waves and state.waves.rng or state.rng
+    local cursor = rng:Int(1, #walkable)
 
     --- Finds the next free walkable cell at distance >= minDist from the player, or nil.
     -- @param minDist number: minimum hex distance to the player
@@ -278,10 +285,72 @@ local function placeNpcs(state, npcs, minSpawnDistance)
         end
     end
 
-    -- Ultimate fallback if a tiny custom map ran out of walkable cells: reuse start cell coordinates.
+    -- Waves only register actors that fit. Preserve the legacy fixed roster fallback.
+    if state.waves then
+        return #npcs - #unplaced
+    end
     for _, npc in ipairs(unplaced) do
         npc.col = player.col
         npc.row = player.row
+    end
+end
+
+--- Spawn reinforcements at player phase boundaries, then one boss after all kills.
+-- @param state table: simulation for the current map visit
+-- @param events table or nil: ordered events; initial actors are bound by SpawnNpcs
+function TurnSimulator.UpdateWaves(state, events)
+    local waves = state.waves
+    if not waves or state.gameOver or waves.bossId then
+        return
+    end
+    local boss = waves.number == waves.total
+    if boss then
+        for _, id in ipairs(state.actorOrder) do
+            if id ~= state.playerId and state.actors[id].alive then
+                return
+            end
+        end
+    elseif state.turnNumber < waves.nextTurn then
+        return
+    end
+
+    local batch = {}
+    for i = 1, (boss and 1 or waves.size) do
+        local npc = CharacterStats.CreateNpc({
+            id = #state.actorOrder + i,
+            npcType = waves.pool[waves.rng:Int(1, #waves.pool)],
+        })
+        if npc then
+            npc._needsPlacement = true
+            if boss then
+                npc.isBoss = true
+                npc.name = npc.name .. " (Boss)"
+                npc.baseAttributes.constitution = npc.baseAttributes.constitution * 3
+                npc.baseAttributes.strength = npc.baseAttributes.strength * 2
+                npc.xpReward = npc.xpReward * 3
+                CharacterStats.Recalculate(npc)
+                npc.hp = npc.derived.maxHp
+            end
+            batch[#batch + 1] = npc
+        end
+    end
+    local placed = placeNpcs(state, batch, waves.distance) or 0
+    if placed == 0 then
+        return -- Retry next turn when a tile may be free.
+    end
+    for i = 1, placed do
+        local npc = batch[i]
+        state.actors[npc.id] = npc
+        state.actorOrder[#state.actorOrder + 1] = npc.id
+        if events then
+            events[#events + 1] = { type = "npcSpawned", actorId = npc.id }
+        end
+    end
+    if boss then
+        waves.bossId = batch[1].id
+    else
+        waves.number = waves.number + 1
+        waves.nextTurn = state.turnNumber + 5
     end
 end
 
@@ -293,8 +362,11 @@ end
 --   mapConfig       : map generator config when map is not supplied (default MapConfig)
 --   decorations     : decorations table when map is not supplied (default Decorations)
 --   roster          : array of { npcType = ..., count = ... } (default: 4 spiky + 2 mindkicker)
+--   waves           : use roster counts as selection weights for recurring waves
 --   npcSpawns       : explicit array of { npcType = ..., col = ..., row = ... } (overrides roster placement)
 --   minSpawnDistance: minimum initial NPC distance to player (default 5)
+--   playerStart     : { col, row } where the player appears, e.g. the arrival tile after
+--                     travelling; NPCs are placed away from it (default: near the map center)
 -- @param opts table or nil: options table
 -- @return table: new simulation state
 function TurnSimulator.CreateState(opts)
@@ -306,6 +378,11 @@ function TurnSimulator.CreateState(opts)
     local state = {
         map = map,
         rng = Rng.New(seed),
+        -- Dedicated deterministic stream for item generation/loot so combat and placement
+        -- random sequences stay unchanged by the item system.
+        itemRng = Rng.New(Rng.Hash(seed or 0, TurnSimulator.LOOT_STREAM_SALT)),
+        lootEnabled = options.lootEnabled ~= false,
+        lootChance = type(options.lootChance) == "number" and options.lootChance or TurnSimulator.DEFAULT_LOOT_CHANCE,
         actors = {},
         actorOrder = {},
         playerId = 1,
@@ -314,7 +391,10 @@ function TurnSimulator.CreateState(opts)
         gameOver = false,
     }
 
-    local startCell = HexMovement.FindStartCell(map, 0, 0) or { col = 0, row = 0, elevation = 0, walkable = true }
+    local requested = options.playerStart
+    local startCell = (requested and RectMapGenerator.GetCell(map, requested.col, requested.row))
+        or HexMovement.FindStartCell(map, 0, 0)
+        or { col = 0, row = 0, elevation = 0, walkable = true }
     local player = CharacterStats.CreatePlayer({
         id = 1,
         classId = options.playerClass or "mage",
@@ -323,6 +403,22 @@ function TurnSimulator.CreateState(opts)
     })
     state.actors[player.id] = player
     state.actorOrder[#state.actorOrder + 1] = player.id
+
+    if options.waves and options.npcSpawns == nil then
+        local pool = flattenRoster(options.roster or defaultRoster())
+        if #pool > 0 then
+            local size = math.max(map.width or mapConfig.MAP_WIDTH, map.height or mapConfig.MAP_HEIGHT)
+            local rng = Rng.New(Rng.Hash(seed, map.seed or 0, 517))
+            state.waves = {
+                rng = rng, pool = pool, number = 0, nextTurn = 1,
+                total = size > 50 and rng:Int(12, 15) or rng:Int(8, 10),
+                size = math.max(1, math.floor(size / 20)),
+                distance = options.minSpawnDistance or TurnSimulator.DEFAULT_MIN_SPAWN_DISTANCE,
+            }
+            TurnSimulator.UpdateWaves(state)
+        end
+        return state
+    end
 
     local npcList = {}
     local nextId = TurnSimulator.NEXT_ID_START
@@ -418,6 +514,63 @@ local function makeResult(ok, reason, consumedTurn, events)
     }
 end
 
+--- Rolls generated loot for every NPC death event not processed yet and stores what fits in the
+-- player inventory. Uses state.itemRng (separate from state.rng) so item generation is deterministic
+-- and never disturbs combat/placement randomness.
+-- @param state table: simulation state
+-- @param events table: event array to append lootCollected / lootLost events into
+local function processLoot(state, events)
+    if state.lootEnabled == false or type(state.itemRng) ~= "table" then
+        return
+    end
+    local player = state.actors[state.playerId]
+    if not player or not player.alive then
+        return
+    end
+    local level = (player.sheet and player.sheet.level) or 1
+    local pending = {}
+    for _, ev in ipairs(events) do
+        if ev.type == "died" and not ev.lootProcessed then
+            local victim = state.actors[ev.actorId]
+            if victim and not victim.isPlayer then
+                ev.lootProcessed = true
+                local item = ItemSystem.RollLoot(state.itemRng, {
+                    playerLevel = level,
+                    dropChance = state.lootChance or TurnSimulator.DEFAULT_LOOT_CHANCE,
+                })
+                if item ~= nil then
+                    local ok, reason = Inventory.AddItem(player.inventory, item, player)
+                    if ok then
+                        pending[#pending + 1] = {
+                            type = "lootCollected",
+                            actorId = player.id,
+                            victimId = victim.id,
+                            itemId = item.definitionId or item.id,
+                            name = item.name,
+                            tier = item.tier,
+                            rarity = item.rarity,
+                            count = Inventory.GetItemCount(item),
+                        }
+                    else
+                        pending[#pending + 1] = {
+                            type = "lootLost",
+                            actorId = player.id,
+                            victimId = victim.id,
+                            itemId = item.definitionId or item.id,
+                            tier = item.tier,
+                            rarity = item.rarity,
+                            reason = reason or "Inventory full",
+                        }
+                    end
+                end
+            end
+        end
+    end
+    for _, ev in ipairs(pending) do
+        events[#events + 1] = ev
+    end
+end
+
 --- Spends one attribute point on the player (free action: consumesTurn == false, NPCs do not act).
 -- @param state table: simulation state
 -- @param attributeKey string: "strength", "dexterity", "intelligence" or "constitution"
@@ -508,6 +661,7 @@ function TurnSimulator.PlayerMove(state, direction)
         },
     }
     advanceNpcPhaseAndNextRound(state, events)
+    processLoot(state, events)
     return makeResult(true, nil, true, events)
 end
 
@@ -530,6 +684,7 @@ function TurnSimulator.PlayerBasicAttack(state, targetId)
     end
 
     advanceNpcPhaseAndNextRound(state, events)
+    processLoot(state, events)
     return makeResult(true, nil, true, events)
 end
 
@@ -561,6 +716,7 @@ function TurnSimulator.PlayerUseAbilityOnActor(state, abilityId, targetId)
     if consumedTurn then
         advanceNpcPhaseAndNextRound(state, events)
     end
+    processLoot(state, events)
     return makeResult(true, nil, consumedTurn, events)
 end
 
@@ -596,6 +752,7 @@ function TurnSimulator.PlayerUseAbilityOnCell(state, abilityId, col, row)
     if consumedTurn then
         advanceNpcPhaseAndNextRound(state, events)
     end
+    processLoot(state, events)
     return makeResult(true, nil, consumedTurn, events)
 end
 
@@ -616,7 +773,181 @@ function TurnSimulator.PlayerEndTurn(state)
         },
     }
     advanceNpcPhaseAndNextRound(state, events)
+    processLoot(state, events)
     return makeResult(true, nil, true, events)
+end
+
+--- Equips an item from the player's inventory (free action: consumesTurn == false).
+-- Rings auto-select ring1/ring2; armor uses the item slot or explicit slot parameter.
+-- @param state table: simulation state
+-- @param itemOrIndex table or number: item instance or inventory array index
+-- @param slot string or nil: optional explicit slot ("ring1"/"ring2"/"head"/"body"/...)
+-- @return table: result table
+function TurnSimulator.PlayerEquipItem(state, itemOrIndex, slot)
+    local allowed, reason, player = canPlayerAct(state)
+    if not allowed then
+        return makeResult(false, reason, false, {})
+    end
+    local item = type(itemOrIndex) == "table" and itemOrIndex
+        or Inventory.ResolveItem(player.inventory, itemOrIndex)
+    local itemId = item and (item.definitionId or item.id) or nil
+    local itemName = item and item.name or nil
+    local ok, err, resolvedSlot = ItemSystem.EquipItem(player, itemOrIndex, slot)
+    if not ok then
+        return makeResult(false, err, false, {})
+    end
+    local events = {
+        {
+            type = "itemEquipped",
+            actorId = player.id,
+            itemId = itemId,
+            name = itemName,
+            slot = resolvedSlot,
+        },
+    }
+    return makeResult(true, nil, false, events)
+end
+
+--- Unequips the item in a slot back to the inventory (free action: consumesTurn == false).
+-- @param state table: simulation state
+-- @param slot string: equipment slot id
+-- @return table: result table
+function TurnSimulator.PlayerUnequipItem(state, slot)
+    local allowed, reason, player = canPlayerAct(state)
+    if not allowed then
+        return makeResult(false, reason, false, {})
+    end
+    local ok, removed = ItemSystem.UnequipItem(player, slot)
+    if not ok then
+        return makeResult(false, "No item equipped in slot " .. tostring(slot), false, {})
+    end
+    local events = {
+        {
+            type = "itemUnequipped",
+            actorId = player.id,
+            itemId = removed.definitionId or removed.id,
+            name = removed.name,
+            slot = slot,
+        },
+    }
+    return makeResult(true, nil, false, events)
+end
+
+--- Uses a consumable item on the player (potion, scroll, etc.); thrown items need a target cell.
+-- Consumes a turn when the item effect requests it and then advances the NPC phase.
+-- @param state table: simulation state
+-- @param itemOrIndex table or number: item instance or inventory array index
+-- @return table: result table
+function TurnSimulator.PlayerUseItemOnSelf(state, itemOrIndex)
+    local allowed, reason, player = canPlayerAct(state)
+    if not allowed then
+        return makeResult(false, reason, false, {})
+    end
+    local ok, err, events, consumedTurn = CombatSystem.UseItem(state, player, itemOrIndex, nil)
+    if not ok then
+        return makeResult(false, err, false, {})
+    end
+    if consumedTurn then
+        advanceNpcPhaseAndNextRound(state, events)
+    end
+    processLoot(state, events)
+    return makeResult(true, nil, consumedTurn, events)
+end
+
+--- Uses a thrown consumable/ammo item on a target hex cell.
+-- @param state table: simulation state
+-- @param itemOrIndex table or number: item instance or inventory array index
+-- @param col number: target column
+-- @param row number: target row
+-- @return table: result table
+function TurnSimulator.PlayerUseItemOnCell(state, itemOrIndex, col, row)
+    local allowed, reason, player = canPlayerAct(state)
+    if not allowed then
+        return makeResult(false, reason, false, {})
+    end
+    local ok, err, events, consumedTurn = CombatSystem.UseItem(state, player, itemOrIndex, { col = col, row = row })
+    if not ok then
+        return makeResult(false, err, false, {})
+    end
+    if consumedTurn then
+        advanceNpcPhaseAndNextRound(state, events)
+    end
+    processLoot(state, events)
+    return makeResult(true, nil, consumedTurn, events)
+end
+
+--- Prioritize one ammunition stack for subsequent shots, without consuming a turn.
+-- @param state table: current simulation
+-- @param index number: inventory position of the desired stack
+-- @return table: action result
+function TurnSimulator.PlayerSelectAmmo(state, index)
+    local allowed, reason, player = canPlayerAct(state)
+    if not allowed then
+        return makeResult(false, reason, false, {})
+    end
+    local item, position = Inventory.ResolveItem(player.inventory, index)
+    if not item or item.type ~= "ammo" or not player.weapon.requiresAmmo
+        or item.ammoType ~= ItemSystem.ResolveAmmoType(player.weapon) then
+        return makeResult(false, "Incompatible ammunition", false, {})
+    end
+    local items = player.inventory.items
+    for i = 1, position - 1 do
+        if items[i].type == "ammo" and items[i].ammoType == item.ammoType then
+            table.insert(items, i, table.remove(items, position))
+            break
+        end
+    end
+    return makeResult(true, nil, false, {
+        { type = "ammoSelected", actorId = player.id, itemId = item.definitionId },
+    })
+end
+
+--- Drops/removes units of an inventory item at no turn cost.
+-- @param state table: simulation state
+-- @param itemOrIndex table or number: item instance or inventory array index
+-- @param count number or nil: units to drop (nil drops the whole stack/entry)
+-- @return table: result table
+function TurnSimulator.PlayerDropItem(state, itemOrIndex, count)
+    local allowed, reason, player = canPlayerAct(state)
+    if not allowed then
+        return makeResult(false, reason, false, {})
+    end
+    local item = Inventory.ResolveItem(player.inventory, itemOrIndex)
+    if item == nil then
+        return makeResult(false, "Item is not in the character inventory", false, {})
+    end
+    local itemId = item.definitionId or item.id
+    local itemName = item.name
+    local ok, removed = Inventory.RemoveItem(player.inventory, item, count)
+    if not ok then
+        return makeResult(false, "Could not drop the requested item count", false, {})
+    end
+    -- Dropping the last unit of an equipped item clears its equipment slot automatically.
+    local stillOwned = false
+    for _, owned in ipairs(Inventory.GetItems(player.inventory)) do
+        if owned == item then
+            stillOwned = true
+            break
+        end
+    end
+    if not stillOwned and type(player.equipment) == "table" then
+        for slot, equipped in pairs(player.equipment) do
+            if equipped == item then
+                player.equipment[slot] = nil
+            end
+        end
+    end
+    ItemSystem.RefreshCharacter(player)
+    local events = {
+        {
+            type = "itemDropped",
+            actorId = player.id,
+            itemId = itemId,
+            name = itemName,
+            count = removed,
+        },
+    }
+    return makeResult(true, nil, false, events)
 end
 
 return TurnSimulator

@@ -1,0 +1,220 @@
+{
+    "ContainerEntity": {
+        "Id": "ContainerEntity",
+        "Name": "NPC_Mindkicker",
+        "Components": {
+            "EditorDisabledCompositionComponent": {
+                "$type": "EditorDisabledCompositionComponent",
+                "Id": 2200000000000000001
+            },
+            "EditorEntityIconComponent": {
+                "$type": "EditorEntityIconComponent",
+                "Id": 2200000000000000002
+            },
+            "EditorEntitySortComponent": {
+                "$type": "EditorEntitySortComponent",
+                "Id": 2200000000000000003,
+                "Child Entity Order": [
+                    "Entity_[2200000000001]"
+                ]
+            },
+            "EditorInspectorComponent": {
+                "$type": "EditorInspectorComponent",
+                "Id": 2200000000000000004
+            },
+            "EditorLockComponent": {
+                "$type": "EditorLockComponent",
+                "Id": 2200000000000000005
+            },
+            "EditorOnlyEntityComponent": {
+                "$type": "EditorOnlyEntityComponent",
+                "Id": 2200000000000000006
+            },
+            "EditorPendingCompositionComponent": {
+                "$type": "EditorPendingCompositionComponent",
+                "Id": 2200000000000000007
+            },
+            "EditorPrefabComponent": {
+                "$type": "EditorPrefabComponent",
+                "Id": 2200000000000000009
+            },
+            "EditorVisibilityComponent": {
+                "$type": "EditorVisibilityComponent",
+                "Id": 2200000000000000008
+            },
+            "TransformComponent": {
+                "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                "Id": 2200000000000000010,
+                "Parent Entity": ""
+            }
+        }
+    },
+    "Entities": {
+        "Entity_[2200000000001]": {
+            "Id": "Entity_[2200000000001]",
+            "Name": "NPC_Mindkicker",
+            "Components": {
+                "EditorDisabledCompositionComponent": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 2200000000000000011
+                },
+                "EditorEntityIconComponent": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 2200000000000000012
+                },
+                "EditorEntitySortComponent": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 2200000000000000013,
+                    "Child Entity Order": [
+                        "Entity_[2200000000002]"
+                    ]
+                },
+                "EditorInspectorComponent": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 2200000000000000014
+                },
+                "EditorLockComponent": {
+                    "$type": "EditorLockComponent",
+                    "Id": 2200000000000000015
+                },
+                "EditorOnlyEntityComponent": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 2200000000000000016
+                },
+                "EditorPendingCompositionComponent": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 2200000000000000017
+                },
+                "EditorVisibilityComponent": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 2200000000000000018
+                },
+                "ScriptEditorComponent": {
+                    "$type": "ScriptEditorComponent",
+                    "Id": 2200000000000000019,
+                    "ScriptComponent": {
+                        "Properties": {
+                            "Properties": [
+                                {
+                                    "$type": "AzFramework::ScriptPropertyGenericClass",
+                                    "id": 1656605526,
+                                    "name": "ActorEventsAsset",
+                                    "value": {
+                                        "$type": "ScriptEventsAssetRef",
+                                        "value": {
+                                            "Asset": {
+                                                "assetId": {
+                                                    "guid": "{599E76F7-F03C-5A6E-9FD7-138F82AA8F5E}"
+                                                },
+                                                "assetHint": "assets/scriptevents/actorevents.scriptevents"
+                                            }
+                                        }
+                                    }
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyBoolean",
+                                    "id": 2814402745,
+                                    "name": "HasWalkAnimation",
+                                    "value": false
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyNumber",
+                                    "id": 2203406416,
+                                    "name": "ModelYawOffset",
+                                    "value": 0.0
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyNumber",
+                                    "id": 1122690898,
+                                    "name": "StepDuration",
+                                    "value": 0.6
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyString",
+                                    "id": 3293799167,
+                                    "name": "WalkParameter",
+                                    "value": "Move"
+                                }
+                            ]
+                        },
+                        "Script": {
+                            "assetId": {
+                                "guid": "{7E232874-3460-5B46-9D68-AD3947C1C332}",
+                                "subId": 1
+                            },
+                            "assetHint": "assets/scripts/npccontroller.luac"
+                        }
+                    },
+                    "ScriptAsset": {
+                        "assetId": {
+                            "guid": "{7E232874-3460-5B46-9D68-AD3947C1C332}",
+                            "subId": 1
+                        },
+                        "assetHint": "assets/scripts/npccontroller.luac"
+                    }
+                },
+                "TransformComponent": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 2200000000000000020,
+                    "Parent Entity": "ContainerEntity"
+                }
+            }
+        },
+        "Entity_[2200000000002]": {
+            "Id": "Entity_[2200000000002]",
+            "Name": "Model",
+            "Components": {
+                "EditorActorComponent": {
+                    "$type": "EditorActorComponent",
+                    "Id": 2200000000000000029,
+                    "ActorAsset": {
+                        "assetId": {
+                            "guid": "{9C41E8FD-50D9-5890-A3EE-D7D8DE1BCA11}",
+                            "subId": 175307466
+                        },
+                        "loadBehavior": "QueueLoad",
+                        "assetHint": "assets/models/npcs/mindkicker/mindkicker.actor"
+                    },
+                    "AttachmentTarget": ""
+                },
+                "EditorDisabledCompositionComponent": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 2200000000000000021
+                },
+                "EditorEntityIconComponent": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 2200000000000000022
+                },
+                "EditorEntitySortComponent": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 2200000000000000023
+                },
+                "EditorInspectorComponent": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 2200000000000000024
+                },
+                "EditorLockComponent": {
+                    "$type": "EditorLockComponent",
+                    "Id": 2200000000000000025
+                },
+                "EditorOnlyEntityComponent": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 2200000000000000026
+                },
+                "EditorPendingCompositionComponent": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 2200000000000000027
+                },
+                "EditorVisibilityComponent": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 2200000000000000028
+                },
+                "TransformComponent": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 2200000000000000030,
+                    "Parent Entity": "Entity_[2200000000001]"
+                }
+            }
+        }
+    }
+}
