@@ -7,15 +7,14 @@ local MapConfig = {
     TILE_TOP = 0.025,     -- height of the tile top face above its pivot
     TILE_YAW = 0.0,       -- tile rotation around Z, in degrees
 
-    -- Generation
-    -- 30 columns by 26 rows cover a square area (about 18 x 18 m)
+    -- Generation    
     MAP_WIDTH = 50,       -- columns (X)
     MAP_HEIGHT = 50,      -- rows (Y)
     MAP_SEED = 12345,     -- world seed, one per game: every map derives from it
 
-    WATER_REGIONS = 7,
+    WATER_REGIONS = 5,
     WATER_MIN_RADIUS = 1,
-    WATER_MAX_RADIUS = 3,
+    WATER_MAX_RADIUS = 2,
 
     HILL_REGIONS = 10,    -- each hill is a raised tile plus its six neighbors
     HILL_MIN_RADIUS = 1,
@@ -23,7 +22,7 @@ local MapConfig = {
 
     EDGE_FILL_CHANCE = 0.6, -- chance to keep each outer-ring tile of a region of water (irregular shores)
 
-    DECORATION_CHANCE = 0.15, -- chance for a land tile to receive a decoration
+    DECORATION_CHANCE = 0.1, -- chance for a land tile to receive a decoration
 }
 
 return MapConfig
