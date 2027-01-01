@@ -24,7 +24,8 @@
                     "Entity_[355660644415]",
                     "Entity_[14996888164760]",
                     "Entity_[34814797176623]",
-                    "Entity_[2000000000001]"
+                    "Entity_[2000000000001]",
+                    "Entity_[633680723091]"
                 ]
             },
             "Component_[15230859088967841193]": {
@@ -678,7 +679,7 @@
                                     "$type": "AzFramework::ScriptPropertyNumber",
                                     "id": 4197466183,
                                     "name": "GolemCount",
-                                    "value": 2.0
+                                    "value": 4.0
                                 },
                                 {
                                     "$type": "AzFramework::ScriptPropertyGenericClass",
@@ -707,7 +708,7 @@
                                     "$type": "AzFramework::ScriptPropertyNumber",
                                     "id": 4275996229,
                                     "name": "MindkickerCount",
-                                    "value": 2.0
+                                    "value": 1.0
                                 },
                                 {
                                     "$type": "AzFramework::ScriptPropertyGenericClass",
@@ -767,7 +768,7 @@
                                     "$type": "AzFramework::ScriptPropertyNumber",
                                     "id": 664066497,
                                     "name": "SpikyCount",
-                                    "value": 4.0
+                                    "value": 2.0
                                 },
                                 {
                                     "$type": "AzFramework::ScriptPropertyGenericClass",
@@ -1212,6 +1213,82 @@
                 "TransformComponent": {
                     "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
                     "Id": 1823705351914183206,
+                    "Parent Entity": "Entity_[1146574390643]"
+                }
+            }
+        },
+        "Entity_[633680723091]": {
+            "Id": "Entity_[633680723091]",
+            "Name": "GameInput",
+            "Components": {
+                "EditorDisabledCompositionComponent": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 2969084554136206081
+                },
+                "EditorEntityIconComponent": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 5384290420287301108
+                },
+                "EditorEntitySortComponent": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 5545717000274570367
+                },
+                "EditorInspectorComponent": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 18074768752649611752
+                },
+                "EditorLockComponent": {
+                    "$type": "EditorLockComponent",
+                    "Id": 17431946173735231593
+                },
+                "EditorOnlyEntityComponent": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 1219054612762939472
+                },
+                "EditorPendingCompositionComponent": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 6396254011629029054
+                },
+                "EditorVisibilityComponent": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 13863542609147185303
+                },
+                "InputConfigurationComponent": {
+                    "$type": "GenericComponentWrapper",
+                    "Id": 6813525523444987662,
+                    "m_template": {
+                        "$type": "InputConfigurationComponent",
+                        "Input Event Bindings": {
+                            "assetId": {
+                                "guid": "{ECED8F87-3DC6-528C-9111-94FD47851EC8}"
+                            },
+                            "assetHint": "assets/input/gameinput.inputbindings"
+                        }
+                    }
+                },
+                "ScriptEditorComponent": {
+                    "$type": "ScriptEditorComponent",
+                    "Id": 2771152785809600704,
+                    "ScriptComponent": {
+                        "Script": {
+                            "assetId": {
+                                "guid": "{37C507C8-FEB7-5AA7-A10B-B0BF10527B45}",
+                                "subId": 1
+                            },
+                            "assetHint": "assets/scripts/systems/gameinput.luac"
+                        }
+                    },
+                    "ScriptAsset": {
+                        "assetId": {
+                            "guid": "{37C507C8-FEB7-5AA7-A10B-B0BF10527B45}",
+                            "subId": 1
+                        },
+                        "assetHint": "assets/scripts/systems/gameinput.luac"
+                    }
+                },
+                "TransformComponent": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 2354440169663270085,
                     "Parent Entity": "Entity_[1146574390643]"
                 }
             }

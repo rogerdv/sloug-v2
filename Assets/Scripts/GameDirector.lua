@@ -567,6 +567,8 @@ function GameDirector:GetPrefabAssetForType(npcType)
         return self.spikyPrefab
     elseif npcType == "mindkicker" then
         return self.mindkickerPrefab
+    elseif npcType == "mech_golem" then
+        return self.GolemPrefab
     end
     return nil
 end
