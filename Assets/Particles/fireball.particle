@@ -1,0 +1,285 @@
+{
+    "name": "ParticleSystem",
+    "systemConfig": {
+        "loop": true,
+        "parallel": true
+    },
+    "emitters": [
+        {
+            "name": "Emitter",
+            "config": {
+                "type": "CPU",
+                "maxSize": 500,
+                "startTime": 0.0,
+                "localSpace": false,
+                "duration": 2.0,
+                "loop": true
+            },
+            "material": {
+                "assetId": {
+                    "guid": "{B866A670-33AC-5775-B5AB-894DF9967B67}",
+                    "subId": 0
+                },
+                "loadBehavior": "NoLoad",
+                "assetHint": "materials/openparticle/particlespriteemit.azmaterial"
+            },
+            "OpenParticle::SpriteConfig": {
+                "facing": "CAMERA_RECTANGLE",
+                "sortId": 0,
+                "subImage": [
+                    1.0,
+                    1.0
+                ]
+            },
+            "OpenParticle::EmitSpawn": {
+                "isProcessSpawnRate": true,
+                "spawnRateObject": {
+                    "dataValue": 25.0,
+                    "isUniform": false,
+                    "distType": "Constant",
+                    "distIndex": [
+                        0
+                    ]
+                }
+            },
+            "OpenParticle::SpawnLifetime": {
+                "lifeTimeObject": {
+                    "dataValue": 1.0,
+                    "isUniform": false,
+                    "distType": "Random",
+                    "distIndex": [
+                        1
+                    ]
+                }
+            },
+            "OpenParticle::SpawnVelDirection": {
+                "strengthObject": {
+                    "dataValue": 1.0,
+                    "isUniform": false,
+                    "distType": "Constant",
+                    "distIndex": [
+                        0
+                    ]
+                },
+                "directionObject": {
+                    "dataValue": [
+                        0.0,
+                        0.0,
+                        1.0
+                    ],
+                    "isUniform": false,
+                    "distType": "Constant",
+                    "distIndex": [
+                        0,
+                        0,
+                        0
+                    ]
+                }
+            },
+            "OpenParticle::SpawnLocSphere": {
+                "axis": "noAxis",
+                "center": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "radius": 0.10000000149011612,
+                "ratio": 1.0,
+                "angle": 360.0,
+                "radiusThickness": 1.0
+            },
+            "OpenParticle::UpdateVelocity": {
+                "strengthObject": {
+                    "dataValue": 1.0,
+                    "isUniform": false,
+                    "distType": "Random",
+                    "distIndex": [
+                        2
+                    ]
+                },
+                "directionObject": {
+                    "dataValue": [
+                        0.0,
+                        0.0,
+                        1.0
+                    ],
+                    "isUniform": false,
+                    "distType": "Constant",
+                    "distIndex": [
+                        0,
+                        0,
+                        0
+                    ]
+                }
+            },
+            "OpenParticle::UpdateConstForce": {
+                "forceObject": {
+                    "dataValue": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "isUniform": false,
+                    "distType": "Constant",
+                    "distIndex": [
+                        0,
+                        0,
+                        0
+                    ]
+                }
+            },
+            "OpenParticle::UpdateDragForce": {
+                "dragCoefficientObject": {
+                    "dataValue": 1.5,
+                    "isUniform": false,
+                    "distType": "Constant",
+                    "distIndex": [
+                        0
+                    ]
+                }
+            },
+            "OpenParticle::UpdateSizeLinear": {
+                "sizeObject": {
+                    "dataValue": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "isUniform": false,
+                    "distType": "Random",
+                    "distIndex": [
+                        3,
+                        4,
+                        5
+                    ]
+                }
+            },
+            "OpenParticle::UpdateColor": {
+                "currentColorObject": {
+                    "dataValue": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "isUniform": false,
+                    "distType": "Curve",
+                    "distIndex": [
+                        1,
+                        2,
+                        3,
+                        4
+                    ]
+                }
+            }
+        }
+    ],
+    "LODs": [],
+    "distribution": {
+        "randoms": [
+            {
+                "min": 0.25,
+                "max": 0.44999998807907104,
+                "tickMode": "Once"
+            },
+            {
+                "min": 0.20000000298023224,
+                "max": 1.0,
+                "tickMode": "Once"
+            },
+            {
+                "min": 0.15000000596046448,
+                "max": 0.20000000298023224,
+                "tickMode": "Once"
+            },
+            {
+                "min": 0.15000000596046448,
+                "max": 0.20000000298023224,
+                "tickMode": "Once"
+            },
+            {
+                "min": 0.15000000596046448,
+                "max": 0.20000000298023224,
+                "tickMode": "Once"
+            }
+        ],
+        "curves": [
+            {
+                "leftExtrapMode": "Cycle",
+                "rightExtrapMode": "Cycle",
+                "valueFactor": 1.0,
+                "timeFactor": 1.0,
+                "tickMode": "ParticleLifetime",
+                "keyPoint": [
+                    {
+                        "time": 0.0,
+                        "value": 0.9333333373069763,
+                        "interpMode": "Linear"
+                    },
+                    {
+                        "time": 1.0,
+                        "value": 0.8639505505561829,
+                        "interpMode": "Linear"
+                    }
+                ]
+            },
+            {
+                "leftExtrapMode": "Cycle",
+                "rightExtrapMode": "Cycle",
+                "valueFactor": 1.0,
+                "timeFactor": 1.0,
+                "tickMode": "ParticleLifetime",
+                "keyPoint": [
+                    {
+                        "time": 0.0,
+                        "value": 0.8843518495559692,
+                        "interpMode": "Linear"
+                    },
+                    {
+                        "time": 1.0,
+                        "value": 0.10046540200710297,
+                        "interpMode": "Linear"
+                    }
+                ]
+            },
+            {
+                "leftExtrapMode": "Cycle",
+                "rightExtrapMode": "Cycle",
+                "valueFactor": 1.0,
+                "timeFactor": 1.0,
+                "tickMode": "ParticleLifetime",
+                "keyPoint": [
+                    {
+                        "time": 0.0,
+                        "value": 0.045242998749017715,
+                        "interpMode": "Linear"
+                    },
+                    {
+                        "time": 1.0,
+                        "value": 0.329518586397171,
+                        "interpMode": "Linear"
+                    }
+                ]
+            },
+            {
+                "leftExtrapMode": "Cycle",
+                "rightExtrapMode": "Cycle",
+                "valueFactor": 1.0,
+                "timeFactor": 1.0,
+                "tickMode": "ParticleLifetime",
+                "keyPoint": [
+                    {
+                        "time": 0.0,
+                        "value": 1.0,
+                        "interpMode": "Linear"
+                    },
+                    {
+                        "time": 1.0,
+                        "value": 1.0,
+                        "interpMode": "Linear"
+                    }
+                ]
+            }
+        ]
+    }
+}
