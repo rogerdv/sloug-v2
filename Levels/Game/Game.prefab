@@ -140,6 +140,8 @@
                     "Id": 16880285896855930892,
                     "Controller": {
                         "Configuration": {
+                            "Orthographic": true,
+                            "Orthographic Half Width": 10.0,
                             "Field of View": 55.0
                         }
                     }
@@ -233,93 +235,12 @@
                     "$type": "EditorEntitySortComponent",
                     "Id": 5855590796136709437,
                     "Child Entity Order": [
-                        "Entity_[1155164325235]",
-                        "Entity_[1180934129011]"
+                        "Entity_[1155164325235]"
                     ]
                 },
                 "Component_[9277695270015777859]": {
                     "$type": "EditorEntityIconComponent",
                     "Id": 9277695270015777859
-                }
-            }
-        },
-        "Entity_[1180934129011]": {
-            "Id": "Entity_[1180934129011]",
-            "Name": "Global Sky",
-            "Components": {
-                "Component_[11231930600558681245]": {
-                    "$type": "AZ::Render::EditorHDRiSkyboxComponent",
-                    "Id": 11231930600558681245,
-                    "Controller": {
-                        "Configuration": {
-                            "CubemapAsset": {
-                                "assetId": {
-                                    "guid": "{215E47FD-D181-5832-B1AB-91673ABF6399}",
-                                    "subId": 1000
-                                },
-                                "assetHint": "lightingpresets/highcontrast/goegap_4k_skyboxcm.exr.streamingimage"
-                            }
-                        }
-                    }
-                },
-                "Component_[1428633914413949476]": {
-                    "$type": "EditorLockComponent",
-                    "Id": 1428633914413949476
-                },
-                "Component_[14936200426671614999]": {
-                    "$type": "AZ::Render::EditorImageBasedLightComponent",
-                    "Id": 14936200426671614999,
-                    "Controller": {
-                        "Configuration": {
-                            "diffuseImageAsset": {
-                                "assetId": {
-                                    "guid": "{3FD09945-D0F2-55C8-B9AF-B2FD421FE3BE}",
-                                    "subId": 3000
-                                },
-                                "assetHint": "lightingpresets/highcontrast/goegap_4k_iblglobalcm_ibldiffuse.exr.streamingimage"
-                            },
-                            "specularImageAsset": {
-                                "assetId": {
-                                    "guid": "{3FD09945-D0F2-55C8-B9AF-B2FD421FE3BE}",
-                                    "subId": 2000
-                                },
-                                "assetHint": "lightingpresets/highcontrast/goegap_4k_iblglobalcm_iblspecular.exr.streamingimage"
-                            }
-                        }
-                    }
-                },
-                "Component_[14994774102579326069]": {
-                    "$type": "EditorDisabledCompositionComponent",
-                    "Id": 14994774102579326069
-                },
-                "Component_[15417479889044493340]": {
-                    "$type": "EditorPendingCompositionComponent",
-                    "Id": 15417479889044493340
-                },
-                "Component_[15826613364991382688]": {
-                    "$type": "EditorEntitySortComponent",
-                    "Id": 15826613364991382688
-                },
-                "Component_[1665003113283562343]": {
-                    "$type": "EditorOnlyEntityComponent",
-                    "Id": 1665003113283562343
-                },
-                "Component_[3704934735944502280]": {
-                    "$type": "EditorEntityIconComponent",
-                    "Id": 3704934735944502280
-                },
-                "Component_[5698542331457326479]": {
-                    "$type": "EditorVisibilityComponent",
-                    "Id": 5698542331457326479
-                },
-                "Component_[6644513399057217122]": {
-                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
-                    "Id": 6644513399057217122,
-                    "Parent Entity": "Entity_[1176639161715]"
-                },
-                "Component_[931091830724002070]": {
-                    "$type": "EditorInspectorComponent",
-                    "Id": 931091830724002070
                 }
             }
         },
@@ -983,10 +904,10 @@
                                         "value": {
                                             "asset": {
                                                 "assetId": {
-                                                    "guid": "{1E6CCAAF-BAFB-596A-BF8C-0607CE37AFA6}",
-                                                    "subId": 1396651129
+                                                    "guid": "{D7E9E5CC-AC0B-50E5-B5AD-D0E0F938EE55}",
+                                                    "subId": 4161401022
                                                 },
-                                                "assetHint": "prefabs/door.spawnable"
+                                                "assetHint": "prefabs/cave_exit.spawnable"
                                             }
                                         }
                                     }
@@ -1000,10 +921,10 @@
                                         "value": {
                                             "asset": {
                                                 "assetId": {
-                                                    "guid": "{1E6CCAAF-BAFB-596A-BF8C-0607CE37AFA6}",
-                                                    "subId": 1396651129
+                                                    "guid": "{BBA4A374-B242-5B63-B8C0-5DC533E8C5F6}",
+                                                    "subId": 3201150357
                                                 },
-                                                "assetHint": "prefabs/door.spawnable"
+                                                "assetHint": "prefabs/magic-gateway.spawnable"
                                             }
                                         }
                                     }
