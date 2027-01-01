@@ -94,8 +94,7 @@
                 "TransformComponent": {
                     "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
                     "Id": 8156903475010653916,
-                    "Parent Entity": "ContainerEntity",
-                    "IsStatic": true
+                    "Parent Entity": "ContainerEntity"
                 }
             }
         },
@@ -189,8 +188,7 @@
                             0.0
                         ],
                         "UniformScale": 120.0
-                    },
-                    "IsStatic": true
+                    }
                 }
             }
         },
@@ -284,8 +282,7 @@
                             0.0
                         ],
                         "UniformScale": 120.0
-                    },
-                    "IsStatic": true
+                    }
                 }
             }
         },
@@ -379,8 +376,7 @@
                             0.0
                         ],
                         "UniformScale": 130.0
-                    },
-                    "IsStatic": true
+                    }
                 }
             }
         }

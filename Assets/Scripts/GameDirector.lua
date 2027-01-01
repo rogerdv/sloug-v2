@@ -54,6 +54,10 @@ local GameDirector = {
             default = SpawnableScriptAssetRef(),
             description = "NPC prefab spawned for npcType 'mindkicker'",
         },
+        GolemPrefab = {
+            default = SpawnableScriptAssetRef(),
+            description = "NPC prefab spawned for npcType 'mech_golem'",
+        },
         SpikyCount = {
             default = 4,
             description = "Spiky selection weight per wave (both weights zero disables waves)",
@@ -61,6 +65,10 @@ local GameDirector = {
         MindkickerCount = {
             default = 2,
             description = "Mindkicker selection weight per wave",
+        },
+        GolemCount = {
+            default = 2,
+            description = "Golem selection weight per wave",
         },
         MinSpawnDistance = {
             default = 5,
@@ -207,8 +215,10 @@ function GameDirector:OnActivate()
 
     self.spikyPrefab = self.Properties.SpikyPrefab
     self.mindkickerPrefab = self.Properties.MindkickerPrefab
+    self.golemPrefab = self.Properties.GolemPrefab
     self.spikyCount = math.max(0, math.floor(orDefault(self.Properties.SpikyCount, 4)))
     self.mindkickerCount = math.max(0, math.floor(orDefault(self.Properties.MindkickerCount, 2)))
+    self.GolemCount = math.max(0, math.floor(orDefault(self.Properties.GolemCount, 2)))
     self.minSpawnDistance = math.max(0, orDefault(self.Properties.MinSpawnDistance, TurnSimulator.DEFAULT_MIN_SPAWN_DISTANCE))
     self.seed = orDefault(self.Properties.Seed, MapConfig.MAP_SEED)
 
@@ -369,6 +379,7 @@ function GameDirector:CreateSimulationState(mapX, mapY, col, row)
     local roster = {
         { npcType = "spiky", count = self.spikyCount },
         { npcType = "mindkicker", count = self.mindkickerCount },
+        { npcType = "mech_golem", count = self.GolemCount },
     }
     self.mapX = mapX
     self.mapY = mapY

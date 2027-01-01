@@ -405,7 +405,7 @@
                                     "$type": "AzFramework::ScriptPropertyString",
                                     "id": 764130318,
                                     "name": "ClassId",
-                                    "value": "mage"
+                                    "value": "soldier"
                                 },
                                 {
                                     "$type": "AzFramework::ScriptPropertyGenericClass",
@@ -676,9 +676,32 @@
                                 },
                                 {
                                     "$type": "AzFramework::ScriptPropertyNumber",
+                                    "id": 4197466183,
+                                    "name": "GolemCount",
+                                    "value": 2.0
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyGenericClass",
+                                    "id": 3983657151,
+                                    "name": "GolemPrefab",
+                                    "value": {
+                                        "$type": "AzFramework::Scripts::SpawnableScriptAssetRef",
+                                        "value": {
+                                            "asset": {
+                                                "assetId": {
+                                                    "guid": "{05E0FD92-EAAB-5067-A481-81AE1823A822}",
+                                                    "subId": 3180120574
+                                                },
+                                                "assetHint": "prefabs/npcs/npc_golem.spawnable"
+                                            }
+                                        }
+                                    }
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyNumber",
                                     "id": 3826275799,
                                     "name": "MinSpawnDistance",
-                                    "value": 5.0
+                                    "value": 10.0
                                 },
                                 {
                                     "$type": "AzFramework::ScriptPropertyNumber",
@@ -707,7 +730,7 @@
                                     "$type": "AzFramework::ScriptPropertyString",
                                     "id": 1270400339,
                                     "name": "PlayerClassId",
-                                    "value": "mage"
+                                    "value": "soldier"
                                 },
                                 {
                                     "$type": "AzFramework::ScriptPropertyGenericClass",

@@ -1,0 +1,259 @@
+{
+    "ContainerEntity": {
+        "Id": "ContainerEntity",
+        "Name": "NPC_Golem",
+        "Components": {
+            "EditorDisabledCompositionComponent": {
+                "$type": "EditorDisabledCompositionComponent",
+                "Id": 14943389399418325497
+            },
+            "EditorEntityIconComponent": {
+                "$type": "EditorEntityIconComponent",
+                "Id": 11100424169203842943
+            },
+            "EditorEntitySortComponent": {
+                "$type": "EditorEntitySortComponent",
+                "Id": 9429341288946920708,
+                "Child Entity Order": [
+                    "Entity_[52516528063661]"
+                ]
+            },
+            "EditorInspectorComponent": {
+                "$type": "EditorInspectorComponent",
+                "Id": 7878557283943385251
+            },
+            "EditorLockComponent": {
+                "$type": "EditorLockComponent",
+                "Id": 4599798219666553769
+            },
+            "EditorOnlyEntityComponent": {
+                "$type": "EditorOnlyEntityComponent",
+                "Id": 15118369988193741526
+            },
+            "EditorPendingCompositionComponent": {
+                "$type": "EditorPendingCompositionComponent",
+                "Id": 2259343317669396804
+            },
+            "EditorPrefabComponent": {
+                "$type": "EditorPrefabComponent",
+                "Id": 9067727440540304801
+            },
+            "EditorVisibilityComponent": {
+                "$type": "EditorVisibilityComponent",
+                "Id": 8619825524963031064
+            },
+            "TransformComponent": {
+                "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                "Id": 2627801150454817871,
+                "Parent Entity": ""
+            }
+        }
+    },
+    "Entities": {
+        "Entity_[52516528063661]": {
+            "Id": "Entity_[52516528063661]",
+            "Name": "NPC_Golem",
+            "Components": {
+                "EditorDisabledCompositionComponent": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 4018468633173786785
+                },
+                "EditorEntityIconComponent": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 13506522477508930156
+                },
+                "EditorEntitySortComponent": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 15219836908512796863,
+                    "Child Entity Order": [
+                        "Entity_[52520823030957]"
+                    ]
+                },
+                "EditorInspectorComponent": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 18177318767234301146
+                },
+                "EditorLockComponent": {
+                    "$type": "EditorLockComponent",
+                    "Id": 1603953771217071162
+                },
+                "EditorOnlyEntityComponent": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 10591388446833978938
+                },
+                "EditorPendingCompositionComponent": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 13616514746605304208
+                },
+                "EditorVisibilityComponent": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 11223199794371512849
+                },
+                "ScriptEditorComponent": {
+                    "$type": "ScriptEditorComponent",
+                    "Id": 5010068033781557609,
+                    "ScriptComponent": {
+                        "Properties": {
+                            "Properties": [
+                                {
+                                    "$type": "AzFramework::ScriptPropertyGenericClass",
+                                    "id": 1656605526,
+                                    "name": "ActorEventsAsset",
+                                    "value": {
+                                        "$type": "ScriptEventsAssetRef",
+                                        "value": {
+                                            "Asset": {
+                                                "assetId": {
+                                                    "guid": "{599E76F7-F03C-5A6E-9FD7-138F82AA8F5E}"
+                                                },
+                                                "assetHint": "assets/scriptevents/actorevents.scriptevents"
+                                            }
+                                        }
+                                    }
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyBoolean",
+                                    "id": 2814402745,
+                                    "name": "HasWalkAnimation",
+                                    "value": true
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyNumber",
+                                    "id": 2203406416,
+                                    "name": "ModelYawOffset"
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyNumber",
+                                    "id": 1122690898,
+                                    "name": "StepDuration",
+                                    "value": 0.6
+                                },
+                                {
+                                    "$type": "AzFramework::ScriptPropertyString",
+                                    "id": 3293799167,
+                                    "name": "WalkParameter",
+                                    "value": "Move"
+                                }
+                            ]
+                        },
+                        "Script": {
+                            "assetId": {
+                                "guid": "{7E232874-3460-5B46-9D68-AD3947C1C332}",
+                                "subId": 1
+                            },
+                            "assetHint": "assets/scripts/npccontroller.luac"
+                        }
+                    },
+                    "ScriptAsset": {
+                        "assetId": {
+                            "guid": "{7E232874-3460-5B46-9D68-AD3947C1C332}",
+                            "subId": 1
+                        },
+                        "assetHint": "assets/scripts/npccontroller.luac"
+                    }
+                },
+                "TransformComponent": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 3863293710979896168,
+                    "Parent Entity": "ContainerEntity"
+                }
+            }
+        },
+        "Entity_[52520823030957]": {
+            "Id": "Entity_[52520823030957]",
+            "Name": "Model",
+            "Components": {
+                "EditorActorComponent": {
+                    "$type": "EditorActorComponent",
+                    "Id": 14830191090029086375,
+                    "ActorAsset": {
+                        "assetId": {
+                            "guid": "{B282CD7A-2039-58CB-BC01-CCF5D329D9C8}",
+                            "subId": 4171974420
+                        },
+                        "loadBehavior": "QueueLoad",
+                        "assetHint": "assets/models/npcs/golem/golem.actor"
+                    },
+                    "AttachmentTarget": ""
+                },
+                "EditorAnimGraphComponent": {
+                    "$type": "EditorAnimGraphComponent",
+                    "Id": 5810436460336758311,
+                    "AnimGraphAsset": {
+                        "assetId": {
+                            "guid": "{66061B08-155B-5B97-AF18-A653A54EDCB7}"
+                        },
+                        "assetHint": "assets/models/npcs/golem/golemanim.animgraph"
+                    },
+                    "MotionSetAsset": {
+                        "assetId": {
+                            "guid": "{4C535B53-7521-5394-AF4E-1DB3C5E89B9A}"
+                        },
+                        "assetHint": "assets/models/npcs/golem/goemmotions.motionset"
+                    },
+                    "ActiveMotionSetName": "GolemMotions"
+                },
+                "EditorDisabledCompositionComponent": {
+                    "$type": "EditorDisabledCompositionComponent",
+                    "Id": 8968861753627672857
+                },
+                "EditorEntityIconComponent": {
+                    "$type": "EditorEntityIconComponent",
+                    "Id": 8361124815859629046
+                },
+                "EditorEntitySortComponent": {
+                    "$type": "EditorEntitySortComponent",
+                    "Id": 17400806575132621623
+                },
+                "EditorInspectorComponent": {
+                    "$type": "EditorInspectorComponent",
+                    "Id": 16378464846309918348
+                },
+                "EditorLockComponent": {
+                    "$type": "EditorLockComponent",
+                    "Id": 6403878913255108745
+                },
+                "EditorMaterialComponent": {
+                    "$type": "EditorMaterialComponent",
+                    "Id": 9251276545559697750,
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {
+                                        "materialSlotStableId": 2288330447
+                                    },
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{9A4ED867-B301-5F2A-8CBA-7D854D3E9A7B}"
+                                            },
+                                            "assetHint": "assets/models/npcs/golem/golem_paint_pbr_2_1.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "EditorOnlyEntityComponent": {
+                    "$type": "EditorOnlyEntityComponent",
+                    "Id": 11752000135558433890
+                },
+                "EditorPendingCompositionComponent": {
+                    "$type": "EditorPendingCompositionComponent",
+                    "Id": 16205150972918604900
+                },
+                "EditorVisibilityComponent": {
+                    "$type": "EditorVisibilityComponent",
+                    "Id": 17401099754139492316
+                },
+                "TransformComponent": {
+                    "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+                    "Id": 11364625378868296718,
+                    "Parent Entity": "Entity_[52516528063661]"
+                }
+            }
+        }
+    }
+}

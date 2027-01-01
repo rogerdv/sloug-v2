@@ -51,7 +51,7 @@
 --   preferredRange : hex distance the NPC tries to keep from the player when repositioning (tunable default)
 
 local NpcTypes = {
-    List = { "spiky", "mindkicker" }, -- Ordered list of all NPC type ids for deterministic iteration
+    List = { "spiky", "mindkicker", "mech_golem" }, -- Ordered list of all NPC type ids for deterministic iteration
 
     spiky = { -- Spiky: close-quarters melee attacker that causes bleeding with its spines
         id = "spiky",
@@ -60,10 +60,10 @@ local NpcTypes = {
         startingLevel = 1, -- Starts at level 1 (tunable default)
         xpReward = 25, -- XP granted to the player on kill (tunable default)
         baseAttributes = { -- Four base attributes (tunable defaults; lowercase keys)
-            strength = 11,
-            dexterity = 8,
+            strength = 6,
+            dexterity = 5,
             intelligence = 4,
-            constitution = 10,
+            constitution = 3,
         },
         weapon = { -- Claws/spines melee profile (tunable defaults)
             icon = "",
@@ -90,10 +90,10 @@ local NpcTypes = {
         startingLevel = 2, -- Slightly tougher than Spiky (tunable default)
         xpReward = 40, -- XP granted to the player on kill (tunable default)
         baseAttributes = { -- Four base attributes (tunable defaults; lowercase keys)
-            strength = 7,
-            dexterity = 9,
-            intelligence = 12,
-            constitution = 8,
+            strength = 4,
+            dexterity = 6,
+            intelligence = 8,
+            constitution = 2,
         },
         weapon = { -- Head kick: melee Mental attack referenced by Balanced mind in Classes.txt
             icon = "",
@@ -106,13 +106,41 @@ local NpcTypes = {
             damageType = "Mental",
         },
         abilities = { -- Exact ability levels this type owns; classId stays nil (classless NPC)
-            paralize = 1, -- Mind lock: target can't act (Classes.txt mental theme)
-            color_explosion = 1, -- Psychic burst of colors: blinds target (cannot attack)
-            project_energy = 1, -- Energy projection at 2 tiles when keeping distance
+            paralize = 1, -- Mind lock: target can't act (Classes.txt mental theme)            
         },
         prefab = "Prefabs/npcs/NPC_Mindkicker.prefab", -- Source prefab path (see field docs at the top)
         aggroRange = 8, -- Considers offensive abilities within 8 tiles (tunable default)
         preferredRange = 2, -- Likes to hover 2 tiles away when not closing for a head kick (tunable default)
+    },
+    
+    mech_golem = { -- Spiky: close-quarters melee attacker that causes bleeding with its spines
+        id = "mech_golem",
+        name = "Mechanical golem",
+        description = "A huge mechanical construct.",
+        startingLevel = 1, -- Starts at level 1 (tunable default)
+        xpReward = 25, -- XP granted to the player on kill (tunable default)
+        baseAttributes = { -- Four base attributes (tunable defaults; lowercase keys)
+            strength = 6,
+            dexterity = 4,
+            intelligence = 2,
+            constitution = 8,
+        },
+        weapon = { -- Claws/spines melee profile (tunable defaults)
+            icon = "",
+            family = "bareHand",
+            minRange = 1,
+            maxRange = 1,
+            requiresAmmo = false,
+            damageScope = "bareHand",
+            damage = 10,
+            damageType = "Physical",
+        },
+        abilities = { -- Exact ability levels this type owns (Player and NPCs.txt)
+            
+        },
+        prefab = "Prefabs/npcs/NPC_Golem.prefab", -- Source prefab path (see field docs at the top)
+        aggroRange = 8, -- Considers offensive abilities within 8 tiles (tunable default)
+        preferredRange = 1, -- Wants to stand adjacent to the player (tunable default)
     },
 }
 

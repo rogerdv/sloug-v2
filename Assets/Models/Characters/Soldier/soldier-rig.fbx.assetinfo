@@ -1,0 +1,124 @@
+{
+    "values": [
+        {
+            "$type": "ActorGroup",
+            "name": "soldier-rig",
+            "selectedRootBone": "RootNode",
+            "id": "{0F48EAF1-2B78-5AF4-9120-0BDA807A406A}",
+            "rules": {
+                "rules": [
+                    {
+                        "$type": "MetaDataRule",
+                        "metaData": "AdjustActor -actorID $(ACTORID) -name \"soldier-rig\"\nActorSetCollisionMeshes -actorID $(ACTORID) -lod 0 -nodeList \"\"\nAdjustActor -actorID $(ACTORID) -nodesExcludedFromBounds \"\" -nodeAction \"select\"\nAdjustActor -actorID $(ACTORID) -nodeAction \"replace\" -attachmentNodes \"\"\nAdjustActor -actorID $(ACTORID) -motionExtractionNodeName \"RootNode\"\nAdjustActor -actorID $(ACTORID) -mirrorSetup \"\"\n"
+                    }
+                ]
+            }
+        },
+        {
+            "$type": "{5B03C8E6-8CEE-4DA0-A7FA-CD88689DD45B} MeshGroup",
+            "id": "{84514CCA-E560-5004-B7F1-649B5476E82B}",
+            "name": "soldier-rig",
+            "NodeSelectionList": {
+                "unselectedNodes": [
+                    {},
+                    "RootNode",
+                    "RootNode.Armature",
+                    "RootNode.Armature.Hips",
+                    "RootNode.Armature.Hips.LeftUpLeg",
+                    "RootNode.Armature.Hips.LeftUpLeg.LeftLeg",
+                    "RootNode.Armature.Hips.LeftUpLeg.LeftLeg.LeftFoot",
+                    "RootNode.Armature.Hips.LeftUpLeg.LeftLeg.LeftFoot.LeftToeBase",
+                    "RootNode.Armature.Hips.LeftUpLeg.LeftLeg.LeftFoot.LeftToeBase.LeftToe_End",
+                    "RootNode.Armature.Hips.LeftUpLeg.LeftLeg.LeftFoot.LeftToeBase.LeftToe_End.LeftToe_End_end",
+                    "RootNode.Armature.Hips.RightUpLeg",
+                    "RootNode.Armature.Hips.RightUpLeg.RightLeg",
+                    "RootNode.Armature.Hips.RightUpLeg.RightLeg.RightFoot",
+                    "RootNode.Armature.Hips.RightUpLeg.RightLeg.RightFoot.RightToeBase",
+                    "RootNode.Armature.Hips.RightUpLeg.RightLeg.RightFoot.RightToeBase.RightToe_End",
+                    "RootNode.Armature.Hips.RightUpLeg.RightLeg.RightFoot.RightToeBase.RightToe_End.RightToe_End_end",
+                    "RootNode.Armature.Hips.Spine",
+                    "RootNode.Armature.Hips.Spine.Spine1",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.LeftShoulder",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.LeftShoulder.LeftArm",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.LeftShoulder.LeftArm.LeftForeArm",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.LeftShoulder.LeftArm.LeftForeArm.LeftHand",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.LeftShoulder.LeftArm.LeftForeArm.LeftHand.LeftHand_end",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.Neck",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.Neck.Head",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.Neck.Head.HeadTop_End",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.Neck.Head.HeadTop_End.HeadTop_End_end",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.RightShoulder",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.RightShoulder.RightArm",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.RightShoulder.RightArm.RightForeArm",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.RightShoulder.RightArm.RightForeArm.RightHand",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.RightShoulder.RightArm.RightForeArm.RightHand.RightHand_end",
+                    "RootNode.textured_mesh_2"
+                ]
+            },
+            "PhysicsMaterialSlots": {
+                "Slots": [
+                    {
+                        "Name": "Entire object"
+                    }
+                ]
+            }
+        },
+        {
+            "$type": "{07B356B7-3635-40B5-878A-FAC4EFD5AD86} MeshGroup",
+            "name": "soldier-rig",
+            "nodeSelectionList": {
+                "selectedNodes": [
+                    {},
+                    "RootNode",
+                    "RootNode.Armature",
+                    "RootNode.Armature.Hips",
+                    "RootNode.Armature.Hips.LeftUpLeg",
+                    "RootNode.Armature.Hips.LeftUpLeg.LeftLeg",
+                    "RootNode.Armature.Hips.LeftUpLeg.LeftLeg.LeftFoot",
+                    "RootNode.Armature.Hips.LeftUpLeg.LeftLeg.LeftFoot.LeftToeBase",
+                    "RootNode.Armature.Hips.LeftUpLeg.LeftLeg.LeftFoot.LeftToeBase.LeftToe_End",
+                    "RootNode.Armature.Hips.LeftUpLeg.LeftLeg.LeftFoot.LeftToeBase.LeftToe_End.LeftToe_End_end",
+                    "RootNode.Armature.Hips.RightUpLeg",
+                    "RootNode.Armature.Hips.RightUpLeg.RightLeg",
+                    "RootNode.Armature.Hips.RightUpLeg.RightLeg.RightFoot",
+                    "RootNode.Armature.Hips.RightUpLeg.RightLeg.RightFoot.RightToeBase",
+                    "RootNode.Armature.Hips.RightUpLeg.RightLeg.RightFoot.RightToeBase.RightToe_End",
+                    "RootNode.Armature.Hips.RightUpLeg.RightLeg.RightFoot.RightToeBase.RightToe_End.RightToe_End_end",
+                    "RootNode.Armature.Hips.Spine",
+                    "RootNode.Armature.Hips.Spine.Spine1",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.LeftShoulder",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.LeftShoulder.LeftArm",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.LeftShoulder.LeftArm.LeftForeArm",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.LeftShoulder.LeftArm.LeftForeArm.LeftHand",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.LeftShoulder.LeftArm.LeftForeArm.LeftHand.LeftHand_end",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.Neck",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.Neck.Head",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.Neck.Head.HeadTop_End",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.Neck.Head.HeadTop_End.HeadTop_End_end",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.RightShoulder",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.RightShoulder.RightArm",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.RightShoulder.RightArm.RightForeArm",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.RightShoulder.RightArm.RightForeArm.RightHand",
+                    "RootNode.Armature.Hips.Spine.Spine1.Spine2.RightShoulder.RightArm.RightForeArm.RightHand.RightHand_end",
+                    "RootNode.textured_mesh_2"
+                ]
+            },
+            "rules": {
+                "rules": [
+                    {
+                        "$type": "SkinRule"
+                    },
+                    {
+                        "$type": "MaterialRule"
+                    }
+                ]
+            },
+            "id": "{CC4ED70C-DE05-56CA-8C3A-1F2EB642DEB5}"
+        },
+        {
+            "$type": "{41DCBEAB-203C-4A05-96FA-98E1D8A96FA1} ImportGroup"
+        }
+    ]
+}

@@ -115,13 +115,12 @@
                                     "$type": "AzFramework::ScriptPropertyBoolean",
                                     "id": 2814402745,
                                     "name": "HasWalkAnimation",
-                                    "value": false
+                                    "value": true
                                 },
                                 {
                                     "$type": "AzFramework::ScriptPropertyNumber",
                                     "id": 2203406416,
-                                    "name": "ModelYawOffset",
-                                    "value": 0.0
+                                    "name": "ModelYawOffset"
                                 },
                                 {
                                     "$type": "AzFramework::ScriptPropertyNumber",
@@ -164,19 +163,33 @@
             "Id": "Entity_[2100000000002]",
             "Name": "Model",
             "Components": {
-                "AZ::Render::EditorMeshComponent": {
-                    "$type": "AZ::Render::EditorMeshComponent",
-                    "Id": 2100000000000000029,
-                    "Controller": {
-                        "Configuration": {
-                            "ModelAsset": {
-                                "assetId": {
-                                    "guid": "{4E4C3529-D617-5580-9475-EE32CF206941}",
-                                    "subId": 280577733
-                                },
-                                "assetHint": "assets/models/npcs/spiky/spiky.fbx.azmodel"
-                            }
-                        }
+                "EditorActorComponent": {
+                    "$type": "EditorActorComponent",
+                    "Id": 12203913432821015311,
+                    "ActorAsset": {
+                        "assetId": {
+                            "guid": "{4E4C3529-D617-5580-9475-EE32CF206941}",
+                            "subId": 1736986508
+                        },
+                        "loadBehavior": "QueueLoad",
+                        "assetHint": "assets/models/npcs/spiky/spiky.actor"
+                    },
+                    "AttachmentTarget": ""
+                },
+                "EditorAnimGraphComponent": {
+                    "$type": "EditorAnimGraphComponent",
+                    "Id": 161989693703661359,
+                    "AnimGraphAsset": {
+                        "assetId": {
+                            "guid": "{1212D17E-21B5-5E21-BDF3-86A5D732DA3F}"
+                        },
+                        "assetHint": "assets/models/npcs/spiky/spikyanimg.animgraph"
+                    },
+                    "MotionSetAsset": {
+                        "assetId": {
+                            "guid": "{626D6A28-95DE-5A91-AC64-9D1B97902ABB}"
+                        },
+                        "assetHint": "assets/models/npcs/spiky/spikimotions.motionset"
                     }
                 },
                 "EditorDisabledCompositionComponent": {
@@ -198,6 +211,29 @@
                 "EditorLockComponent": {
                     "$type": "EditorLockComponent",
                     "Id": 2100000000000000025
+                },
+                "EditorMaterialComponent": {
+                    "$type": "EditorMaterialComponent",
+                    "Id": 1113558059948511878,
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {
+                                        "materialSlotStableId": 2452511661
+                                    },
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{4D852D62-C1A4-524F-9004-C73A72F22328}"
+                                            },
+                                            "assetHint": "assets/models/npcs/spiky/spiky_paint_pbr_2_002.azmaterial"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
                 },
                 "EditorOnlyEntityComponent": {
                     "$type": "EditorOnlyEntityComponent",

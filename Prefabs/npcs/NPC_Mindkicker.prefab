@@ -114,14 +114,12 @@
                                 {
                                     "$type": "AzFramework::ScriptPropertyBoolean",
                                     "id": 2814402745,
-                                    "name": "HasWalkAnimation",
-                                    "value": false
+                                    "name": "HasWalkAnimation"
                                 },
                                 {
                                     "$type": "AzFramework::ScriptPropertyNumber",
                                     "id": 2203406416,
-                                    "name": "ModelYawOffset",
-                                    "value": 0.0
+                                    "name": "ModelYawOffset"
                                 },
                                 {
                                     "$type": "AzFramework::ScriptPropertyNumber",
@@ -196,6 +194,28 @@
                 "EditorLockComponent": {
                     "$type": "EditorLockComponent",
                     "Id": 2200000000000000025
+                },
+                "EditorMaterialComponent": {
+                    "$type": "EditorMaterialComponent",
+                    "Id": 878400385762900306,
+                    "Controller": {
+                        "Configuration": {
+                            "materials": [
+                                {
+                                    "Key": {
+                                        "materialSlotStableId": 1534882008
+                                    },
+                                    "Value": {
+                                        "MaterialAsset": {
+                                            "assetId": {
+                                                "guid": "{02A18196-DBA4-556E-A8D1-95AF7AB4FF70}"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
                 },
                 "EditorOnlyEntityComponent": {
                     "$type": "EditorOnlyEntityComponent",

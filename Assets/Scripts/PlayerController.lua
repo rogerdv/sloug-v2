@@ -1014,6 +1014,9 @@ function PlayerController:OnActorDamaged(actorId, amount, hpLeft, damageType)
     self.lastDamage = { actorId = actorId, amount = amount, hpLeft = hpLeft, damageType = damageType }
     if self.actorId ~= nil and actorId == self.actorId and self.playerStats ~= nil then
         self.playerStats.hp = hpLeft
+        Debug.Log("Hp: "..hpLeft)
+        local percent = self.playerStats.hp/self.playerStats.maxHp
+        GameUIEvent.Broadcast.UpdatePlayerHPBar(percent)
     end
 end
 
