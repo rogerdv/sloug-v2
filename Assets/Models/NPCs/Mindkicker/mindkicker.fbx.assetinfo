@@ -1,0 +1,144 @@
+{
+    "values": [
+        {
+            "$type": "ActorGroup",
+            "name": "mindkicker",
+            "selectedRootBone": "RootNode",
+            "id": "{CAFA720A-9484-5B6D-BA8C-D13440BAE0D9}",
+            "rules": {
+                "rules": [
+                    {
+                        "$type": "MetaDataRule",
+                        "metaData": "AdjustActor -actorID $(ACTORID) -name \"mindkicker\"\nActorSetCollisionMeshes -actorID $(ACTORID) -lod 0 -nodeList \"\"\nAdjustActor -actorID $(ACTORID) -nodesExcludedFromBounds \"\" -nodeAction \"select\"\nAdjustActor -actorID $(ACTORID) -nodeAction \"replace\" -attachmentNodes \"\"\nAdjustActor -actorID $(ACTORID) -motionExtractionNodeName \"RootNode\"\nAdjustActor -actorID $(ACTORID) -mirrorSetup \"\"\n"
+                    }
+                ]
+            }
+        },
+        {
+            "$type": "{5B03C8E6-8CEE-4DA0-A7FA-CD88689DD45B} MeshGroup",
+            "id": "{0DF7A76F-3BD6-51B1-AFF4-28A4234921E0}",
+            "name": "mindkicker",
+            "NodeSelectionList": {
+                "unselectedNodes": [
+                    {},
+                    "RootNode",
+                    "RootNode.BootSquid",
+                    "RootNode.BootSquid_Rig",
+                    "RootNode.BootSquid_Rig.Root",
+                    "RootNode.BootSquid_Rig.Root.Body",
+                    "RootNode.BootSquid_Rig.Root.Body.Leg_L",
+                    "RootNode.BootSquid_Rig.Root.Body.Leg_L.Boot_L",
+                    "RootNode.BootSquid_Rig.Root.Body.Leg_L.Boot_L.Boot_L_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Leg_R",
+                    "RootNode.BootSquid_Rig.Root.Body.Leg_R.Boot_R",
+                    "RootNode.BootSquid_Rig.Root.Body.Leg_R.Boot_R.Boot_R_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent0_1",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent0_1.Tent0_2",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent0_1.Tent0_2.Tent0_3",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent0_1.Tent0_2.Tent0_3.Tent0_3_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent1_1",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent1_1.Tent1_2",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent1_1.Tent1_2.Tent1_3",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent1_1.Tent1_2.Tent1_3.Tent1_3_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent2_1",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent2_1.Tent2_2",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent2_1.Tent2_2.Tent2_3",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent2_1.Tent2_2.Tent2_3.Tent2_3_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent3_1",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent3_1.Tent3_2",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent3_1.Tent3_2.Tent3_3",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent3_1.Tent3_2.Tent3_3.Tent3_3_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent4_1",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent4_1.Tent4_2",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent4_1.Tent4_2.Tent4_3",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent4_1.Tent4_2.Tent4_3.Tent4_3_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent5_1",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent5_1.Tent5_2",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent5_1.Tent5_2.Tent5_3",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent5_1.Tent5_2.Tent5_3.Tent5_3_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent6_1",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent6_1.Tent6_2",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent6_1.Tent6_2.Tent6_3",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent6_1.Tent6_2.Tent6_3.Tent6_3_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent7_1",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent7_1.Tent7_2",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent7_1.Tent7_2.Tent7_3",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent7_1.Tent7_2.Tent7_3.Tent7_3_end"
+                ]
+            },
+            "PhysicsMaterialSlots": {
+                "Slots": [
+                    {
+                        "Name": "Entire object"
+                    }
+                ]
+            }
+        },
+        {
+            "$type": "{07B356B7-3635-40B5-878A-FAC4EFD5AD86} MeshGroup",
+            "name": "mindkicker",
+            "nodeSelectionList": {
+                "selectedNodes": [
+                    {},
+                    "RootNode",
+                    "RootNode.BootSquid",
+                    "RootNode.BootSquid_Rig",
+                    "RootNode.BootSquid_Rig.Root",
+                    "RootNode.BootSquid_Rig.Root.Body",
+                    "RootNode.BootSquid_Rig.Root.Body.Leg_L",
+                    "RootNode.BootSquid_Rig.Root.Body.Leg_L.Boot_L",
+                    "RootNode.BootSquid_Rig.Root.Body.Leg_L.Boot_L.Boot_L_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Leg_R",
+                    "RootNode.BootSquid_Rig.Root.Body.Leg_R.Boot_R",
+                    "RootNode.BootSquid_Rig.Root.Body.Leg_R.Boot_R.Boot_R_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent0_1",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent0_1.Tent0_2",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent0_1.Tent0_2.Tent0_3",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent0_1.Tent0_2.Tent0_3.Tent0_3_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent1_1",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent1_1.Tent1_2",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent1_1.Tent1_2.Tent1_3",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent1_1.Tent1_2.Tent1_3.Tent1_3_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent2_1",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent2_1.Tent2_2",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent2_1.Tent2_2.Tent2_3",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent2_1.Tent2_2.Tent2_3.Tent2_3_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent3_1",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent3_1.Tent3_2",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent3_1.Tent3_2.Tent3_3",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent3_1.Tent3_2.Tent3_3.Tent3_3_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent4_1",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent4_1.Tent4_2",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent4_1.Tent4_2.Tent4_3",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent4_1.Tent4_2.Tent4_3.Tent4_3_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent5_1",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent5_1.Tent5_2",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent5_1.Tent5_2.Tent5_3",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent5_1.Tent5_2.Tent5_3.Tent5_3_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent6_1",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent6_1.Tent6_2",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent6_1.Tent6_2.Tent6_3",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent6_1.Tent6_2.Tent6_3.Tent6_3_end",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent7_1",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent7_1.Tent7_2",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent7_1.Tent7_2.Tent7_3",
+                    "RootNode.BootSquid_Rig.Root.Body.Tent7_1.Tent7_2.Tent7_3.Tent7_3_end"
+                ]
+            },
+            "rules": {
+                "rules": [
+                    {
+                        "$type": "SkinRule"
+                    },
+                    {
+                        "$type": "MaterialRule"
+                    }
+                ]
+            },
+            "id": "{3405F342-EB75-5E17-A176-111BADA988DB}"
+        },
+        {
+            "$type": "{41DCBEAB-203C-4A05-96FA-98E1D8A96FA1} ImportGroup"
+        }
+    ]
+}
