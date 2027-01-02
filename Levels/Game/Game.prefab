@@ -96,6 +96,7 @@
                         "Configuration": {
                             "Intensity": 1.0,
                             "CameraEntityId": "",
+                            "Shadow Enabled": false,
                             "ShadowFilterMethod": 1
                         }
                     }

@@ -21,9 +21,9 @@ function DisplayMouseCursor:OnActivate()
     LyShineLua.ShowMouseCursor(true)    
 end
 
-function DisplayMouseCursor:OnDeactivate()
+--function DisplayMouseCursor:OnDeactivate()
     -- Hide the mouse cursor
-    LyShineLua.ShowMouseCursor(false)
-end
+--    LyShineLua.ShowMouseCursor(false)
+--end
 
 return DisplayMouseCursor
